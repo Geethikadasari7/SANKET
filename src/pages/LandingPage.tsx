@@ -116,7 +116,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
       {/* HERO SECTION */}
       <section className="relative overflow-hidden min-h-[580px] sm:min-h-[640px] flex items-center bg-[#183B5B] text-white">
         <div className="absolute inset-0">
-          <AnimatePresence mode="sync">
+          <AnimatePresence initial={false} mode="sync">
             <motion.img
               key={HERO_SLIDES[slideIdx].url}
               src={HERO_SLIDES[slideIdx].url}
