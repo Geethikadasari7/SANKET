@@ -144,7 +144,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
   const { profile, studentRecord, signOut, refreshProfile } = useAuth();
   const [activeTab, setActiveTab] = useState<StudentTab>('overview');
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [realtimeReady, setRealtimeReady] = useState(false);
 
   // Database state
@@ -284,9 +284,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
     );
   }, [notifications, readDemoNotifIds]);
 
+  // Only show unread sidebar notification count for genuine live database notifications
   const unreadCount = useMemo(
-    () => effectiveNotifications.filter((n) => !n.is_read).length,
-    [effectiveNotifications]
+    () => notifications.filter((n) => !n.is_read).length,
+    [notifications]
   );
 
   const speechSupported =
@@ -463,7 +464,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
     { id: 'checkin', label: 'Daily Check-in', icon: MessageSquareHeart },
     { id: 'support', label: 'My Support', icon: HeartHandshake },
     { id: 'appointments', label: 'Appointments', icon: Calendar },
-    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
+    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadCount || undefined },
     { id: 'privacy', label: 'Privacy & Consent', icon: Shield },
     { id: 'profile', label: 'Profile', icon: User },
   ];

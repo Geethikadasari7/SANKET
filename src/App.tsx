@@ -97,16 +97,23 @@ const AppRouter: React.FC = () => {
     return <ResetPasswordPage onDone={() => handleNavigate('dashboard')} />;
   }
 
-  if ((loading || profileLoading) && (route === 'dashboard' || user)) {
-    return (
-      <div className="min-h-screen bg-[#F7F9FC] flex items-center justify-center text-sm text-[#204F78] font-medium">
-        Loading your SANKET dashboard...
-      </div>
-    );
-  }
-
   if (route === 'dashboard' && user) {
+    // Immediate optimistic role check so freshly registered students don't hit a blocking white loader
+    const metaRole = (user.user_metadata?.requested_role as string | undefined) || '';
     if (!profile) {
+      if (loading || profileLoading) {
+        if (metaRole === 'student') {
+          return <StudentDashboard onGoHome={() => handleNavigate('home')} />;
+        }
+        if (metaRole === 'mentor') {
+          return <MentorDashboard onGoHome={() => handleNavigate('home')} />;
+        }
+        return (
+          <div className="min-h-screen bg-[#F7F9FC] flex items-center justify-center text-sm text-[#204F78] font-medium">
+            Opening workspace...
+          </div>
+        );
+      }
       return (
         <div className="min-h-screen bg-[#F7F9FC] flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm max-w-lg w-full p-7 space-y-4">
@@ -164,7 +171,7 @@ const AppRouter: React.FC = () => {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          transition={{ duration: 0.14, ease: 'easeOut' }}
         >
           {effectivePublicRoute === 'home' && (
             <LandingPage onNavigate={handleNavigate} onOpenLegal={(t) => setLegalModal(t)} />

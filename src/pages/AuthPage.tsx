@@ -87,16 +87,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       });
       if (error) throw error;
 
-      // Verify selected portal matches actual account role (admins may enter from either)
+      // Fast role mismatch guard using auth user_metadata first, falling back to DB only when needed
       if (data.user) {
-        const { data: prof } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', data.user.id)
-          .maybeSingle();
+        const metaRole = data.user.user_metadata?.requested_role as string | undefined;
+        let resolvedRole = metaRole;
+        if (!resolvedRole || (isMentor && resolvedRole !== 'mentor') || (!isMentor && resolvedRole !== 'student')) {
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', data.user.id)
+            .maybeSingle();
+          if (prof?.role) resolvedRole = prof.role;
+        }
 
-        if (prof && prof.role !== 'admin') {
-          if (isMentor && prof.role !== 'mentor') {
+        if (resolvedRole && resolvedRole !== 'admin') {
+          if (isMentor && resolvedRole !== 'mentor') {
             await supabase.auth.signOut();
             setFeedback({
               type: 'error',
@@ -104,7 +109,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             });
             return;
           }
-          if (!isMentor && prof.role !== 'student') {
+          if (!isMentor && resolvedRole !== 'student') {
             await supabase.auth.signOut();
             setFeedback({
               type: 'error',
@@ -179,19 +184,18 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
       if (error) throw error;
 
-      if (data.session && inviteCode.trim()) {
-        await supabase
-          .from('team_invitations')
-          .update({
-            claimed_by: data.user?.id ?? null,
-            claimed_at: new Date().toISOString(),
-            consent_confirmed: true,
-          })
-          .eq('invite_code', inviteCode.trim())
-          .is('claimed_by', null);
-      }
-
       if (data.session) {
+        if (inviteCode.trim()) {
+          void supabase
+            .from('team_invitations')
+            .update({
+              claimed_by: data.user?.id ?? null,
+              claimed_at: new Date().toISOString(),
+              consent_confirmed: true,
+            })
+            .eq('invite_code', inviteCode.trim())
+            .is('claimed_by', null);
+        }
         onAuthSuccess();
       } else if (
         data.user &&

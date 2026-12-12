@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { MentorRow, ProfileRow, StudentRow } from '../types/database';
@@ -31,61 +31,85 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profileError, setProfileError] = useState<string | null>(null);
   const [recoveryMode, setRecoveryMode] = useState<boolean>(false);
 
-  const loadRoleRecords = async (uid: string) => {
-    if (!supabase) return;
-    setProfileLoading(true);
-    setProfileError(null);
-    try {
-      const { data: prof, error: profErr } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', uid)
-        .maybeSingle();
+  const inFlightRef = useRef<{ uid: string; promise: Promise<void> } | null>(null);
+  const loadedUidRef = useRef<string | null>(null);
 
-      if (profErr) {
-        setProfile(null);
-        setStudentRecord(null);
-        setMentorRecord(null);
-        setProfileError(profErr.message);
-        return;
-      }
-
-      if (!prof) {
-        setProfile(null);
-        setStudentRecord(null);
-        setMentorRecord(null);
-        setProfileError(
-          'Your login succeeded, but no profile record was found in public.profiles. Make sure you ran migrations 001–003 in Supabase SQL Editor and registered after running them.'
-        );
-        return;
-      }
-
-      const typedProf = prof as ProfileRow;
-      setProfile(typedProf);
-
-      if (typedProf.role === 'student') {
-        const { data: st } = await supabase
-          .from('students')
-          .select('*')
-          .eq('profile_id', uid)
-          .maybeSingle();
-        setStudentRecord((st as StudentRow) ?? null);
-        setMentorRecord(null);
-      } else if (typedProf.role === 'mentor') {
-        const { data: mt } = await supabase
-          .from('mentors')
-          .select('*')
-          .eq('profile_id', uid)
-          .maybeSingle();
-        setMentorRecord((mt as MentorRow) ?? null);
-        setStudentRecord(null);
-      } else {
-        setStudentRecord(null);
-        setMentorRecord(null);
-      }
-    } finally {
-      setProfileLoading(false);
+  const loadRoleRecords = (uid: string, force = false): Promise<void> => {
+    if (!supabase) return Promise.resolve();
+    if (!force && inFlightRef.current?.uid === uid) {
+      return inFlightRef.current.promise;
     }
+
+    const sb = supabase;
+    const isInitialForUid = loadedUidRef.current !== uid;
+    if (isInitialForUid) {
+      setProfileLoading(true);
+    }
+    setProfileError(null);
+
+    const task = (async () => {
+      try {
+        let prof: (ProfileRow & { students?: StudentRow[] | StudentRow | null; mentors?: MentorRow[] | MentorRow | null }) | null = null;
+        let profErr: { message: string } | null = null;
+
+        // Single-round-trip query (with fast retry if newly signed-up trigger is still committing)
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const res = await sb
+            .from('profiles')
+            .select('*, students(*), mentors(*)')
+            .eq('id', uid)
+            .maybeSingle();
+
+          profErr = res.error;
+          prof = res.data as typeof prof;
+          if (prof || profErr) break;
+          await new Promise((r) => setTimeout(r, 120));
+        }
+
+        if (profErr) {
+          setProfile(null);
+          setStudentRecord(null);
+          setMentorRecord(null);
+          setProfileError(profErr.message);
+          return;
+        }
+
+        if (!prof) {
+          setProfile(null);
+          setStudentRecord(null);
+          setMentorRecord(null);
+          setProfileError(
+            'Your login succeeded, but no profile record was found in public.profiles. Ensure migrations have been executed in Supabase SQL Editor.'
+          );
+          return;
+        }
+
+        const typedProf = prof as unknown as ProfileRow;
+        const relProf = prof as unknown as {
+          students?: StudentRow[] | StudentRow | null;
+          mentors?: MentorRow[] | MentorRow | null;
+        };
+        const stRow = Array.isArray(relProf.students)
+          ? relProf.students[0] ?? null
+          : relProf.students ?? null;
+        const mtRow = Array.isArray(relProf.mentors)
+          ? relProf.mentors[0] ?? null
+          : relProf.mentors ?? null;
+
+        loadedUidRef.current = uid;
+        setProfile(typedProf);
+        setStudentRecord(typedProf.role === 'student' ? stRow : null);
+        setMentorRecord(typedProf.role === 'mentor' ? mtRow : null);
+      } finally {
+        if (inFlightRef.current?.uid === uid) {
+          inFlightRef.current = null;
+        }
+        setProfileLoading(false);
+      }
+    })();
+
+    inFlightRef.current = { uid, promise: task };
+    return task;
   };
 
   useEffect(() => {
@@ -94,34 +118,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    // Check URL hash for Supabase PASSWORD_RECOVERY redirect
     if (window.location.hash.includes('type=recovery')) {
       setRecoveryMode(true);
     }
 
-    supabase.auth.getSession().then(async ({ data }) => {
+    supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      if (data.session?.user) {
-        await loadRoleRecords(data.session.user.id);
-      }
       setLoading(false);
+      if (data.session?.user) {
+        void loadRoleRecords(data.session.user.id);
+      }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (event, nextSession) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === 'PASSWORD_RECOVERY') {
         setRecoveryMode(true);
       }
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
+      setLoading(false);
       if (nextSession?.user) {
-        await loadRoleRecords(nextSession.user.id);
+        if (loadedUidRef.current !== nextSession.user.id || event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+          void loadRoleRecords(nextSession.user.id);
+        }
       } else {
+        loadedUidRef.current = null;
         setProfile(null);
         setStudentRecord(null);
         setMentorRecord(null);
       }
-      setLoading(false);
     });
 
     return () => {
@@ -131,13 +157,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshProfile = async () => {
     if (user) {
-      await loadRoleRecords(user.id);
+      await loadRoleRecords(user.id, true);
     }
   };
 
   const signOut = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
+    loadedUidRef.current = null;
     setSession(null);
     setUser(null);
     setProfile(null);

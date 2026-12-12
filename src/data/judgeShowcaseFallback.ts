@@ -53,7 +53,7 @@ export const DEMO_STUDENT_NOTIFICATIONS: NotificationRow[] = [
     message: 'Academic Support coaching options have been prepared for our upcoming conversation.',
     category: 'request',
     link_tab: 'support',
-    is_read: false,
+    is_read: true,
     created_at: '2026-12-12T09:15:00Z',
   },
   {
@@ -64,7 +64,7 @@ export const DEMO_STUDENT_NOTIFICATIONS: NotificationRow[] = [
     message: 'Location: Faculty Mentor Advising Room 204.',
     category: 'appointment',
     link_tab: 'appointments',
-    is_read: false,
+    is_read: true,
     created_at: '2026-12-12T08:40:00Z',
   },
   {
@@ -527,7 +527,7 @@ export const DEMO_MENTOR_NOTIFICATIONS: NotificationRow[] = [
     message: 'Rahul Sharma checked in (Overwhelmed) and requested mentor support.',
     category: 'checkin',
     link_tab: 'checkins',
-    is_read: false,
+    is_read: true,
     created_at: '2026-12-12T10:15:00Z',
   },
   {
@@ -538,7 +538,7 @@ export const DEMO_MENTOR_NOTIFICATIONS: NotificationRow[] = [
     message: 'Aisha Khan requested Financial Aid guidance (Video Call).',
     category: 'request',
     link_tab: 'requests',
-    is_read: false,
+    is_read: true,
     created_at: '2026-12-12T09:08:00Z',
   },
   {
@@ -549,7 +549,7 @@ export const DEMO_MENTOR_NOTIFICATIONS: NotificationRow[] = [
     message: 'Student Welfare referral acknowledged; follow-up scheduled for Dec 16.',
     category: 'followup',
     link_tab: 'followups',
-    is_read: false,
+    is_read: true,
     created_at: '2026-12-10T11:05:00Z',
   },
 ];

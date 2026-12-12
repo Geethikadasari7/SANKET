@@ -105,7 +105,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
   const { profile, mentorRecord, signOut, refreshProfile } = useAuth();
   const [activeTab, setActiveTab] = useState<MentorTab>('overview');
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [realtimeReady, setRealtimeReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -260,11 +260,6 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     assignments.forEach((a) => map.set(a.student_id, a));
     return map;
   }, [assignments]);
-
-  const unreadNotifs = useMemo(
-    () => effectiveNotifications.filter((n) => !n.is_read).length,
-    [effectiveNotifications]
-  );
 
   const filteredAssignments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -623,6 +618,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     setActionToast('Mentor profile updated.');
   };
 
+  // Only show unread sidebar badges for genuine live database alerts, requests, and notifications
   const navItems: { id: MentorTab; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'students', label: 'My Students', icon: Users },
@@ -630,19 +626,24 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
       id: 'alerts',
       label: 'Live Alerts',
       icon: AlertCircle,
-      badge: effectiveAlerts.filter((a) => a.status === 'New').length || undefined,
+      badge: alerts.filter((a) => a.status === 'New').length || undefined,
     },
     { id: 'checkins', label: 'Check-ins', icon: MessageSquare },
     {
       id: 'requests',
       label: 'Support Requests',
       icon: HeartHandshake,
-      badge: effectiveRequests.filter((r) => r.status === 'New').length || undefined,
+      badge: requests.filter((r) => r.status === 'New').length || undefined,
     },
     { id: 'referrals', label: 'Referrals', icon: FilePlus2 },
     { id: 'followups', label: 'Follow-ups', icon: ClipboardCheck },
     { id: 'appointments', label: 'Appointments', icon: Calendar },
-    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifs || undefined },
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      icon: Bell,
+      badge: notifications.filter((n) => !n.is_read).length || undefined,
+    },
     { id: 'profile', label: 'Profile', icon: User },
   ];
 
