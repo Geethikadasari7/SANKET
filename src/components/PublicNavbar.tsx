@@ -21,7 +21,7 @@ interface PublicNavbarProps {
 export const PublicNavbar: React.FC<PublicNavbarProps> = ({
   currentRoute,
   onNavigate,
-  transparent = false,
+  transparent = true,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 

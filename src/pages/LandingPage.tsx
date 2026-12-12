@@ -347,7 +347,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
               Built for Trust, Clarity & Continuity
             </h2>
             <p className="mt-3 text-slate-600 leading-relaxed">
-              Every module respects student privacy, avoids stigmatizing scores, and keeps human mentors in full control of outreach.
+              Consent-first wellbeing features keeping human mentors in control.
             </p>
           </div>
           <div className="lg:col-span-5">
@@ -370,37 +370,55 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
           {[
             {
               title: 'Personal Baseline Intelligence',
-              desc: 'Compares recent attendance, coursework, and check-in rhythm solely against each student’s own past pattern.',
+              points: [
+                'Tracks attendance, coursework & check-ins',
+                'Compares only to student’s own routine',
+              ],
               icon: Compass,
               tint: 'bg-[#E8F2FC] text-[#2879B5]',
             },
             {
               title: 'Explainable Alerts',
-              desc: 'Every mentor notification clearly states what shifted, when it began, and a helpful human next step.',
+              points: [
+                'Shows what shifted and when it began',
+                'Suggests clear human next steps',
+              ],
               icon: BellRing,
               tint: 'bg-[#F0E8F8] text-[#204F78]',
             },
             {
               title: 'Silent Signal',
-              desc: 'Judgment-free voluntary check-ins with mood choices, multilingual labels, optional voice input, and contact preference.',
+              points: [
+                'Judgment-free mood & support check-ins',
+                'Multilingual UI & optional voice input',
+              ],
               icon: HeartHandshake,
               tint: 'bg-[#DFF4EA] text-[#159A91]',
             },
             {
               title: 'Student-Controlled Privacy',
-              desc: 'Granular consent toggles let students decide which indicators and check-in details mentors can view.',
+              points: [
+                'Granular student consent toggles',
+                'Private notes stay hidden from mentors',
+              ],
               icon: Lock,
               tint: 'bg-[#E8F2FC] text-[#204F78]',
             },
             {
               title: 'Mentor Support Workflow',
-              desc: 'Structured status tracking from New through Reviewed, Contacted, Referred, Scheduled, and Resolved.',
+              points: [
+                'Guided 6-step case status tracking',
+                'Campus referrals & follow-up scheduling',
+              ],
               icon: ShieldCheck,
               tint: 'bg-[#DFF4EA] text-[#117A72]',
             },
             {
               title: 'Real-Time Sync Across Roles',
-              desc: 'Powered by PostgreSQL and Supabase Realtime so check-ins, referrals, and updates appear live without refreshing.',
+              points: [
+                'Instant student-to-mentor data updates',
+                'Live referrals & alerts without refresh',
+              ],
               icon: Users,
               tint: 'bg-[#F0E8F8] text-[#204F78]',
             },
@@ -417,7 +435,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
                 <h3 className="mt-4 font-heading font-bold text-base text-[#204F78]">
                   {feat.title}
                 </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{feat.desc}</p>
+                <ul className="mt-2.5 space-y-1.5 text-sm text-slate-600">
+                  {feat.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#159A91] shrink-0" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             );
           })}
