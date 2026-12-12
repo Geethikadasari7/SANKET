@@ -14,7 +14,6 @@ import {
   Lock,
   MessageSquareHeart,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Users,
   Workflow,
@@ -154,11 +153,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
 
         <div className="relative z-10 max-w-7xl mx-auto px-14 sm:px-20 lg:px-24 py-20 w-full">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B2239]/80 backdrop-blur-sm border border-white/25 text-xs sm:text-sm font-medium text-[#DFF4EA] mb-6 shadow-sm">
-              <Sparkles className="w-4 h-4 text-[#DFF4EA]" />
-              SANKET · Track 02 – Early Warning & Human Support System
-            </div>
-
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
               Every Student Deserves to Be Heard.
             </h1>

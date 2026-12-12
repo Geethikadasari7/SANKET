@@ -43,13 +43,9 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
           onClick={() => handleLink('home')}
           className="flex items-center gap-2.5 text-left focus:outline-none group"
         >
-          <div
-            className={`w-11 h-11 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0 ${
-              transparent ? 'rounded-xl bg-white p-0.5 shadow-sm' : ''
-            }`}
-          >
+          <div className="w-11 h-11 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
             <img
-              src="/images/sanket-logo.png"
+              src={transparent ? '/images/sanket-logo-light.png' : '/images/sanket-logo.png'}
               alt="SANKET logo"
               className="w-full h-full object-contain"
             />

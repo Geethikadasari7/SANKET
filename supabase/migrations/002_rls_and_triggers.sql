@@ -1,5 +1,5 @@
 -- ============================================================================
--- SAATHI: Migration 002 - Row Level Security (RLS) & Auth Onboarding Triggers
+-- SANKET: Migration 002 - Row Level Security (RLS) & Auth Onboarding Triggers
 -- ============================================================================
 
 -- Security helpers (SECURITY DEFINER so RLS checks work cleanly without recursion)

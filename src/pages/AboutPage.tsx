@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PublicNavbar, PublicRoute } from '../components/PublicNavbar';
+import { ServiceNowWordmark } from '../components/ServiceNowMark';
 import { SiteFooter } from '../components/SiteFooter';
 import { SupabaseSetupBanner } from '../components/SupabaseSetupBanner';
 
@@ -244,12 +245,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenLegal })
                 Six student innovators from six different universities across India uniting around a single goal: making early student wellbeing support empathetic, explainable, and connected.
               </p>
             </div>
-            <div className="flex items-center bg-[#032D42] border border-[#62D84E]/40 rounded-2xl p-2 shadow-md shrink-0">
-              <img
-                src="/images/servicenow-logo.svg"
-                alt="ServiceNow Co-Innovation Day 2026"
-                className="h-14 w-auto object-contain"
-              />
+            <div className="flex flex-col items-start gap-1.5 bg-[#032D42] border border-[#62D84E]/45 rounded-2xl px-5 py-4 shadow-md shrink-0">
+              <ServiceNowWordmark size="sm" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#62D84E]">
+                Co-Innovation Day 2026
+              </span>
             </div>
           </div>
 

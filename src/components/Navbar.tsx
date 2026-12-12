@@ -78,7 +78,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={logoutToHero}
               className="flex items-center gap-2.5 text-left group"
-              title="SAATHI Landing Page"
+              title="SANKET Landing Page"
             >
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1F4E79] to-[#0D9488] flex items-center justify-center shrink-0 shadow-sm">
                 <HeartHandshake className="w-5 h-5 text-white" />
@@ -86,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-heading font-bold text-lg text-[#1F4E79] tracking-tight group-hover:underline">
-                    SAATHI
+                    SANKET
                   </span>
                   <span className="hidden lg:inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F2FC] text-[#1F4E79] border border-[#BBD6F2]">
                     Track 02

@@ -15,9 +15,9 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate, onOpenLegal 
           {/* Brand Column */}
           <div className="lg:col-span-5 space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-11 h-11 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0">
+              <div className="w-11 h-11 flex items-center justify-center shrink-0">
                 <img
-                  src="/images/sanket-logo.png"
+                  src="/images/sanket-logo-light.png"
                   alt="SANKET logo"
                   className="w-full h-full object-contain"
                 />

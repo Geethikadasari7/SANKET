@@ -128,7 +128,7 @@ export function createSeedData(): SaathiState {
         submitted: {
           done: true,
           timestamp: 'Today, 08:45 AM',
-          detail: 'SAATHI noticed shifts vs. Rahul’s personal baseline',
+          detail: 'SANKET noticed shifts vs. Rahul’s personal baseline',
         },
         notified: {
           done: true,
@@ -593,7 +593,7 @@ export function createSeedData(): SaathiState {
       {
         id: 'SN-001',
         studentId: 'STU2026-001',
-        title: 'Welcome to SAATHI Demo',
+        title: 'Welcome to SANKET Demo',
         message:
           'You can complete a voluntary wellbeing check-in or request support whenever you need.',
         timestamp: 'Today, 08:30 AM',

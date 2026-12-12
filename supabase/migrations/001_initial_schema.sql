@@ -1,5 +1,5 @@
 -- ============================================================================
--- SAATHI: Beyond Prediction. Into Prevention.
+-- SANKET: Beyond Prediction. Into Prevention.
 -- Migration 001: Complete PostgreSQL Schema + Indexes + Realtime Publication
 -- ============================================================================
 

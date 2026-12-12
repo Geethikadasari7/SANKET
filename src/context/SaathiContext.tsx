@@ -891,7 +891,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 id: `SN-${Date.now().toString().slice(-4)}`,
                 studentId: target.studentId,
                 title: 'Support Follow-up Completed',
-                message: `Your mentor confirmed follow-up progress. SAATHI remains here whenever you need support.`,
+                message: `Your mentor confirmed follow-up progress. SANKET remains here whenever you need support.`,
                 timestamp: ts,
                 type: 'followup',
                 read: false,

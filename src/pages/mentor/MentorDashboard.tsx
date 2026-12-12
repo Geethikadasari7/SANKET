@@ -659,9 +659,9 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
         <div className="p-5 border-b border-white/10">
           <div className="text-left">
             <div className="font-heading font-bold text-xl flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-lg bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0">
+              <span className="w-10 h-10 flex items-center justify-center shrink-0">
                 <img
-                  src="/images/sanket-logo.png"
+                  src="/images/sanket-logo-light.png"
                   alt="SANKET logo"
                   className="w-full h-full object-contain"
                 />
@@ -716,9 +716,9 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
       {/* Mobile Header */}
       <header className="lg:hidden bg-[#163957] text-white px-4 h-14 flex items-center justify-between sticky top-0 z-30">
         <span className="font-heading font-bold text-lg flex items-center gap-2">
-          <span className="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0">
+          <span className="w-9 h-9 flex items-center justify-center shrink-0">
             <img
-              src="/images/sanket-logo.png"
+              src="/images/sanket-logo-light.png"
               alt="SANKET logo"
               className="w-full h-full object-contain"
             />

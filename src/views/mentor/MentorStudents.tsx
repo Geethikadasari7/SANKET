@@ -89,7 +89,7 @@ export const MentorStudents: React.FC = () => {
       <div>
         <h1 className="font-heading text-2xl font-bold text-[#1F4E79]">Student Action Plan</h1>
         <p className="text-sm text-slate-500">
-          Pick a student, review why SAATHI flagged them, and follow Steps 1 to 4.
+          Pick a student, review why SANKET flagged them, and follow Steps 1 to 4.
         </p>
       </div>
 

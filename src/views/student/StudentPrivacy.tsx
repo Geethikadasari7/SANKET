@@ -98,7 +98,7 @@ export const StudentPrivacy: React.FC = () => {
           </p>
           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
             Even if you pause engagement trends or aggregated analytics, you can still use{' '}
-            <strong>Check-in & Help</strong> anytime. SAATHI never monitors private messages or personal devices.
+            <strong>Check-in & Help</strong> anytime. SANKET never monitors private messages or personal devices.
           </p>
         </div>
       </div>

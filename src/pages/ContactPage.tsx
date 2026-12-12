@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PublicNavbar, PublicRoute } from '../components/PublicNavbar';
+import { ServiceNowWordmark } from '../components/ServiceNowMark';
 import { SiteFooter } from '../components/SiteFooter';
 import { SupabaseSetupBanner } from '../components/SupabaseSetupBanner';
 import { submitContactMessage } from '../services/saathiApi';
@@ -89,20 +90,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, onOpenLega
           {/* Left Info Cards */}
           <div className="lg:col-span-5 space-y-5">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="h-48 relative bg-[#032D42]">
-                <img
-                  src="/images/servicenow-banner.svg"
-                  alt="ServiceNow Co-Innovation Day 2026"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#032D42]/95 via-transparent to-transparent flex items-end p-5">
-                  <div className="text-white">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#62D84E]">
-                      Team 91 · Track 02 Prototype
-                    </div>
-                    <div className="text-sm font-semibold mt-0.5">
-                      ServiceNow Co-Innovation Day 2026
-                    </div>
+              <div className="bg-gradient-to-br from-[#032D42] to-[#0A4561] border-t-4 border-[#62D84E] p-6 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <ServiceNowWordmark size="sm" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#62D84E]/45 text-[11px] font-bold text-[#E6F4EE]">
+                    <span className="w-2 h-2 rounded-full bg-[#62D84E]" />
+                    Track 02 · Team 91
+                  </span>
+                </div>
+                <div className="text-white pt-1 border-t border-white/10">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#62D84E]">
+                    Team 91 · Track 02 Prototype
+                  </div>
+                  <div className="text-sm font-semibold mt-0.5">
+                    ServiceNow Co-Innovation Day 2026
                   </div>
                 </div>
               </div>

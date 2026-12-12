@@ -155,9 +155,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoHome }) => {
     <div className="min-h-screen bg-[#F7F9FC] text-slate-800">
       <header className="bg-[#204F78] text-white px-4 sm:px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0">
+          <span className="w-11 h-11 flex items-center justify-center shrink-0">
             <img
-              src="/images/sanket-logo.png"
+              src="/images/sanket-logo-light.png"
               alt="SANKET logo"
               className="w-full h-full object-contain"
             />

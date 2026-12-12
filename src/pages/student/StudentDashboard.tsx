@@ -477,9 +477,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
         <div className="p-5 border-b border-white/10 flex items-center justify-between">
           <div className="text-left">
             <div className="font-heading font-bold text-xl tracking-tight flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-lg bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0">
+              <span className="w-10 h-10 flex items-center justify-center shrink-0">
                 <img
-                  src="/images/sanket-logo.png"
+                  src="/images/sanket-logo-light.png"
                   alt="SANKET logo"
                   className="w-full h-full object-contain"
                 />
@@ -532,9 +532,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
       {/* Mobile Top Header */}
       <header className="lg:hidden bg-[#204F78] text-white px-4 h-14 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-2 font-heading font-bold text-lg">
-          <span className="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shadow-sm shrink-0">
+          <span className="w-9 h-9 flex items-center justify-center shrink-0">
             <img
-              src="/images/sanket-logo.png"
+              src="/images/sanket-logo-light.png"
               alt="SANKET logo"
               className="w-full h-full object-contain"
             />
