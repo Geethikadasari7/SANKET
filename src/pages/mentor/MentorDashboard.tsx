@@ -655,7 +655,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
   return (
     <div className="min-h-screen bg-[#F7F9FC] flex flex-col lg:flex-row text-slate-800">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-[#163957] text-white shrink-0 border-r border-white/10">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-[#163957] text-white shrink-0 border-r border-white/10">
         <div className="p-5 border-b border-white/10">
           <div className="text-left">
             <div className="font-heading font-bold text-xl flex items-center gap-2.5">
@@ -725,13 +725,24 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
           </span>
           SANKET Mentor
         </span>
-        <button
-          onClick={() => setMobileMenu((p) => !p)}
-          aria-label="Toggle mentor menu"
-          className="p-2 rounded-lg hover:bg-white/10"
-        >
-          {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              void signOut().then(() => onGoHome());
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Logout
+          </button>
+          <button
+            onClick={() => setMobileMenu((p) => !p)}
+            aria-label="Toggle mentor menu"
+            className="p-2 rounded-lg hover:bg-white/10"
+          >
+            {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </header>
 
       {mobileMenu && (
@@ -806,6 +817,15 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
               <Radio className="w-3.5 h-3.5" />
               {realtimeReady ? 'Realtime Live Sync' : 'Connecting...'}
             </span>
+            <button
+              onClick={() => {
+                void signOut().then(() => onGoHome());
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#159A91] hover:bg-[#117A72] text-white shadow-sm transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Logout
+            </button>
           </div>
         </div>
 
