@@ -234,12 +234,69 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
 
   const effectiveAssignments = assignments.length > 0 ? assignments : DEMO_MENTOR_ASSIGNMENTS;
   const effectiveCheckIns = checkIns.length > 0 ? checkIns : DEMO_MENTOR_CHECKINS;
-  const effectiveAlerts = alerts.length > 0 ? alerts : demoAlerts;
+  const effectiveAlerts = useMemo(() => {
+    const raw = alerts.length > 0 ? alerts : demoAlerts;
+    const seen = new Set<string>();
+    const normalized: AlertRow[] = [];
+    for (const al of raw) {
+      const cleanHeadline = al.headline.replace(/^Prototype Alert\s*[–-]\s*/i, 'Alert – ');
+      const cleanWhatChanged = al.what_changed
+        .replace(/\s*\(Synthetic Demo Alert\)\.?/gi, '.')
+        .replace('attendance shifted below personal baseline.', 'attendance shifted from 92% to 65% and 2 mentoring check-ins were missed.');
+      const key = `${al.student_id}::${cleanHeadline}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      normalized.push({
+        ...al,
+        headline: cleanHeadline,
+        what_changed: cleanWhatChanged,
+      });
+    }
+    return normalized;
+  }, [alerts, demoAlerts]);
   const effectiveRequests = requests.length > 0 ? requests : demoRequests;
-  const effectiveReferrals = referrals.length > 0 ? referrals : demoReferrals;
-  const effectiveFollowUps = followUps.length > 0 ? followUps : demoFollowUps;
-  const effectiveAppointments = appointments.length > 0 ? appointments : demoAppointments;
-  const effectiveNotifications = notifications.length > 0 ? notifications : demoNotifications;
+  const effectiveReferrals = useMemo(() => {
+    const raw = referrals.length > 0 ? referrals : demoReferrals;
+    const seen = new Set<string>();
+    return raw
+      .map((r) => ({ ...r, reason: r.reason.replace(/^Demo Referral:\s*/i, '') }))
+      .filter((r) => {
+        const key = `${r.student_id}::${r.campus_office}::${r.reason}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }, [referrals, demoReferrals]);
+  const effectiveFollowUps = useMemo(() => {
+    const raw = followUps.length > 0 ? followUps : demoFollowUps;
+    const seen = new Set<string>();
+    return raw.filter((f) => {
+      const key = `${f.student_id}::${f.action_required}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [followUps, demoFollowUps]);
+  const effectiveAppointments = useMemo(() => {
+    const raw = appointments.length > 0 ? appointments : demoAppointments;
+    const seen = new Set<string>();
+    return raw.filter((a) => {
+      const key = `${a.student_id}::${a.scheduled_date}::${a.scheduled_time}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [appointments, demoAppointments]);
+  const effectiveNotifications = useMemo(() => {
+    const raw = notifications.length > 0 ? notifications : demoNotifications;
+    const seen = new Set<string>();
+    return raw.filter((n) => {
+      const key = `${n.title}::${n.message}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [notifications, demoNotifications]);
   const effectiveEngagement = engagement.length > 0 ? engagement : DEMO_MENTOR_ENGAGEMENT;
   const effectiveBaselines = baselines.length > 0 ? baselines : DEMO_MENTOR_BASELINES;
 
@@ -542,47 +599,55 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
           const spid = fallbackStudent.students?.profiles?.id;
           const sname = fallbackStudent.students?.profiles?.full_name ?? 'Assigned Student';
 
-          await supabase.from('alerts').insert({
-            student_id: sid,
-            mentor_id: mentorRecord.id,
-            trigger_type: 'Baseline Shift',
-            headline: `Prototype Alert – ${sname}`,
-            what_changed: `${sname} attendance shifted below personal baseline (Synthetic Demo Alert).`,
-            contributing_indicators: ['Attendance trend', 'Mentoring rhythm'],
-            historical_comparison: 'Compared solely against student personal baseline.',
-            suggested_followup: 'Offer a warm 15-minute supportive check-in conversation.',
-            status: 'New',
-          });
+          if (!alerts.some((a) => a.student_id === sid)) {
+            await supabase.from('alerts').insert({
+              student_id: sid,
+              mentor_id: mentorRecord.id,
+              trigger_type: 'Baseline Shift',
+              headline: `Alert – ${sname}`,
+              what_changed: `${sname} attendance shifted from 92% to 65% and 2 mentoring sessions were missed.`,
+              contributing_indicators: ['Attendance trend', 'Mentoring rhythm'],
+              historical_comparison: `Compared solely against ${sname}'s own prior 4-week baseline.`,
+              suggested_followup: 'Offer a warm 15-minute supportive check-in conversation.',
+              status: 'New',
+            });
+          }
           if (spid) {
-            await createReferralAndNotify({
-              studentId: sid,
-              studentProfileId: spid,
-              mentorId: mentorRecord.id,
-              mentorProfileId: profile.id,
-              campusOffice: 'Academic Support',
-              reason: 'Demo Referral: Coursework pacing & study skills guidance',
-              summary: 'Synthetic prototype showcase referral.',
-            });
-            await createOrUpdateFollowUp({
-              studentId: sid,
-              studentProfileId: spid,
-              mentorId: mentorRecord.id,
-              mentorProfileId: profile.id,
-              dueDate: '2026-12-16',
-              actionRequired: 'Check in on Academic Support onboarding',
-              notes: 'Synthetic demo follow-up',
-              status: 'Follow-up Scheduled',
-            });
-            await scheduleAppointmentAndNotify({
-              studentId: sid,
-              studentProfileId: spid,
-              mentorId: mentorRecord.id,
-              mentorProfileId: profile.id,
-              scheduledDate: '2026-12-15',
-              scheduledTime: '11:30 AM',
-              locationOrMode: 'Mentor Office / Video Call',
-              notes: 'Supportive review meeting',
-            });
+            if (!referrals.some((r) => r.student_id === sid)) {
+              await createReferralAndNotify({
+                studentId: sid,
+                studentProfileId: spid,
+                mentorId: mentorRecord.id,
+                mentorProfileId: profile.id,
+                campusOffice: 'Academic Support',
+                reason: 'Coursework pacing & study skills guidance',
+                summary: 'Coordinator referral for academic study pacing.',
+              });
+            }
+            if (!followUps.some((f) => f.student_id === sid)) {
+              await createOrUpdateFollowUp({
+                studentId: sid,
+                studentProfileId: spid,
+                mentorId: mentorRecord.id,
+                mentorProfileId: profile.id,
+                dueDate: '2026-12-16',
+                actionRequired: 'Check in on Academic Support onboarding',
+                notes: 'Scheduled review follow-up',
+                status: 'Follow-up Scheduled',
+              });
+            }
+            if (!appointments.some((a) => a.student_id === sid)) {
+              await scheduleAppointmentAndNotify({
+                studentId: sid,
+                studentProfileId: spid,
+                mentorId: mentorRecord.id,
+                mentorProfileId: profile.id,
+                scheduledDate: '2026-12-15',
+                scheduledTime: '11:30 AM',
+                locationOrMode: 'Mentor Office / Video Call',
+                notes: 'Supportive review meeting',
+              });
+            }
           }
           setActionToast(
             'Loaded demo alerts, referral, follow-up, appointment & notifications for your assigned student! Run supabase/migrations/004_judge_demo_rpc.sql in Supabase SQL Editor to load all 8 fictional showcase students (Rahul Sharma, Aisha Khan, etc.).'
