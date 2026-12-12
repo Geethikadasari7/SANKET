@@ -26,23 +26,23 @@ import { SupabaseSetupBanner } from '../components/SupabaseSetupBanner';
 const HERO_SLIDES = [
   {
     url: '/images/hero-mentor-college.jpg',
-    caption: 'Mentors listening openly to students across college campuses',
-  },
-  {
-    url: '/images/hero-4-campus-belonging.jpg',
-    caption: 'Helping university students stay supported, heard, and connected',
+    caption: 'Mentors talking openly with students across college campuses',
   },
   {
     url: '/images/hero-1-early-signal.jpg',
-    caption: 'Noticing quiet changes in everyday study routines early',
+    caption: 'Noticing quiet academic stress before challenges escalate',
+  },
+  {
+    url: '/images/hero-4-campus-belonging.jpg',
+    caption: 'Friends talking and building supportive campus belonging',
+  },
+  {
+    url: '/images/hero-students-graduating.jpg',
+    caption: 'Supporting every student’s path all the way to graduation day',
   },
   {
     url: '/images/hero-2-silent-signal.jpg',
     caption: 'Silent Signal — private, judgement-free student check-ins on campus',
-  },
-  {
-    url: '/images/hero-advisor-courtyard.jpg',
-    caption: 'Approachable faculty mentors stepping in before challenges escalate',
   },
 ];
 
