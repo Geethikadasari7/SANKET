@@ -25,6 +25,10 @@ import { SupabaseSetupBanner } from '../components/SupabaseSetupBanner';
 
 const HERO_SLIDES = [
   {
+    url: '/images/hero-mentor-college.jpg',
+    caption: 'Mentors listening openly to students across college campuses',
+  },
+  {
     url: '/images/hero-4-campus-belonging.jpg',
     caption: 'Helping university students stay supported, heard, and connected',
   },
@@ -38,11 +42,7 @@ const HERO_SLIDES = [
   },
   {
     url: '/images/hero-advisor-courtyard.jpg',
-    caption: 'Approachable faculty mentors listening before challenges escalate',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1600&q=80',
-    caption: 'Bridging disconnected university support departments into one journey',
+    caption: 'Approachable faculty mentors stepping in before challenges escalate',
   },
 ];
 
@@ -129,7 +129,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
               className="absolute inset-0 w-full h-full object-cover object-center"
             />
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#204F78]/72 via-[#204F78]/38 to-[#204F78]/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0F2A44]/95 via-[#173B5E]/78 to-[#204F78]/15" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A44]/65 via-transparent to-transparent" />
         </div>
 
         {/* Left & Right Manual Slide Arrows */}
@@ -153,20 +154,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
 
         <div className="relative z-10 max-w-7xl mx-auto px-14 sm:px-20 lg:px-24 py-20 w-full">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs sm:text-sm font-medium text-[#DFF4EA] mb-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B2239]/80 backdrop-blur-sm border border-white/25 text-xs sm:text-sm font-medium text-[#DFF4EA] mb-6 shadow-sm">
               <Sparkles className="w-4 h-4 text-[#DFF4EA]" />
-              Track 02 – Early Warning & Human Support System
+              SANKET · Track 02 – Early Warning & Human Support System
             </div>
 
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
               Every Student Deserves to Be Heard.
             </h1>
 
-            <p className="mt-5 text-lg sm:text-xl text-white/95 leading-relaxed font-normal">
+            <p className="mt-5 text-lg sm:text-xl text-white leading-relaxed font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.3)]">
               Notice the changes. Understand the signals. Connect students with the support they deserve.
             </p>
 
-            <p className="mt-4 text-sm sm:text-base text-[#DFF4EA] border-l-2 border-[#159A91] pl-4 py-0.5">
+            <p className="mt-4 text-sm sm:text-base text-[#E6F8F0] border-l-2 border-[#159A91] pl-4 py-0.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.3)]">
               “We don’t score students. We notice changes, listen to their voices and connect them with people who care.”
             </p>
 
