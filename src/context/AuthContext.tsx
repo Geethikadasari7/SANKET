@@ -49,19 +49,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const task = (async () => {
       try {
-        let prof: (ProfileRow & { students?: StudentRow[] | StudentRow | null; mentors?: MentorRow[] | MentorRow | null }) | null = null;
+        let prof: ProfileRow | null = null;
+        let stRow: StudentRow | null = null;
+        let mtRow: MentorRow | null = null;
         let profErr: { message: string } | null = null;
 
-        // Single-round-trip query (with fast retry if newly signed-up trigger is still committing)
+        // Parallel single-round-trip queries (avoids ambiguous FK embed on mentors.approved_by)
         for (let attempt = 0; attempt < 3; attempt++) {
-          const res = await sb
-            .from('profiles')
-            .select('*, students(*), mentors(*)')
-            .eq('id', uid)
-            .maybeSingle();
+          const [profRes, stRes, mtRes] = await Promise.all([
+            sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
+            sb.from('students').select('*').eq('profile_id', uid).maybeSingle(),
+            sb.from('mentors').select('*').eq('profile_id', uid).maybeSingle(),
+          ]);
 
-          profErr = res.error;
-          prof = res.data as typeof prof;
+          profErr = profRes.error;
+          prof = (profRes.data as ProfileRow | null) ?? null;
+          stRow = (stRes.data as StudentRow | null) ?? null;
+          mtRow = (mtRes.data as MentorRow | null) ?? null;
           if (prof || profErr) break;
           await new Promise((r) => setTimeout(r, 120));
         }
@@ -84,22 +88,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
 
-        const typedProf = prof as unknown as ProfileRow;
-        const relProf = prof as unknown as {
-          students?: StudentRow[] | StudentRow | null;
-          mentors?: MentorRow[] | MentorRow | null;
-        };
-        const stRow = Array.isArray(relProf.students)
-          ? relProf.students[0] ?? null
-          : relProf.students ?? null;
-        const mtRow = Array.isArray(relProf.mentors)
-          ? relProf.mentors[0] ?? null
-          : relProf.mentors ?? null;
-
         loadedUidRef.current = uid;
-        setProfile(typedProf);
-        setStudentRecord(typedProf.role === 'student' ? stRow : null);
-        setMentorRecord(typedProf.role === 'mentor' ? mtRow : null);
+        setProfile(prof);
+        setStudentRecord(prof.role === 'student' ? stRow : null);
+        setMentorRecord(prof.role === 'mentor' ? mtRow : null);
       } finally {
         if (inFlightRef.current?.uid === uid) {
           inFlightRef.current = null;
