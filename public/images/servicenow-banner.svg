@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="ServiceNow Co-Innovation Day 2026">
+  <defs>
+    <linearGradient id="snBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#032D42"/>
+      <stop offset="100%" stop-color="#0A4561"/>
+    </linearGradient>
+    <radialGradient id="snGlow" cx="82%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#62D84E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#032D42" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#snBg)"/>
+  <rect width="640" height="240" fill="url(#snGlow)"/>
+  <g stroke="#62D84E" stroke-opacity="0.14" stroke-width="1">
+    <line x1="0" y1="60" x2="640" y2="60"/>
+    <line x1="0" y1="120" x2="640" y2="120"/>
+    <line x1="480" y1="0" x2="480" y2="240"/>
+    <line x1="560" y1="0" x2="560" y2="240"/>
+  </g>
+  <rect x="0" y="0" width="640" height="6" fill="#62D84E"/>
+
+  <!-- Single unbroken 'servicen' string anchored tightly right before green 'o' -->
+  <g transform="translate(0, 92)">
+    <text x="198" y="0" text-anchor="end" fill="#FFFFFF" font-family="Inter, Manrope, system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.6">servicen</text>
+    <g transform="translate(216, -13.5)">
+      <circle cx="0" cy="0" r="14" fill="none" stroke="#FFFFFF" stroke-width="5.4"/>
+      <path d="M -7.6 9 A 14 14 0 1 1 7.6 9" fill="none" stroke="#62D84E" stroke-width="5.6" stroke-linecap="round"/>
+      <circle cx="0" cy="1.5" r="5" fill="#62D84E"/>
+    </g>
+    <text x="234" y="0" text-anchor="start" fill="#FFFFFF" font-family="Inter, Manrope, system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.6">w</text>
+    <circle cx="274" cy="-4.5" r="3.3" fill="#62D84E"/>
+  </g>
+
+  <g transform="translate(402, 56)">
+    <rect width="204" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#62D84E" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle cx="22" cy="22" r="5" fill="#62D84E"/>
+    <text x="36" y="26.5" fill="#E6F4EE" font-family="Inter, Manrope, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="0.4">Track 02 · Innovation Challenge</text>
+  </g>
+</svg>

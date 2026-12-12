@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 68" role="img" aria-label="ServiceNow">
+  <rect width="330" height="68" rx="14" fill="#032D42"/>
+  <g transform="translate(0, 44)">
+    <!-- Single unbroken 'servicen' string anchored tightly right before the signature green 'o' -->
+    <text x="150" y="0" text-anchor="end" fill="#FFFFFF" font-family="Inter, Manrope, system-ui, -apple-system, sans-serif" font-size="33" font-weight="800" letter-spacing="-1.2">servicen</text>
+    <!-- Signature ServiceNow Infinite Green 'o' mark -->
+    <g transform="translate(163, -10.5)">
+      <circle cx="0" cy="0" r="10.5" fill="none" stroke="#FFFFFF" stroke-width="4.2"/>
+      <path d="M -5.8 6.8 A 10.5 10.5 0 1 1 5.8 6.8" fill="none" stroke="#62D84E" stroke-width="4.4" stroke-linecap="round"/>
+      <circle cx="0" cy="1.2" r="3.8" fill="#62D84E"/>
+    </g>
+    <text x="176" y="0" text-anchor="start" fill="#FFFFFF" font-family="Inter, Manrope, system-ui, -apple-system, sans-serif" font-size="33" font-weight="800" letter-spacing="-1.2">w</text>
+    <circle cx="207" cy="-3.2" r="2.5" fill="#62D84E"/>
+    <rect x="220" y="-22" width="1.5" height="24" fill="#2A586E"/>
+    <text x="231" y="-11" fill="#62D84E" font-family="Inter, Manrope, system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.1">CO-INNOVATION</text>
+    <text x="231" y="1" fill="#DCE8EE" font-family="Inter, Manrope, system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.1">DAY 2026</text>
+  </g>
+</svg>
