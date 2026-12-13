@@ -134,7 +134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoHome }) => {
     role: 'student' | 'mentor'
   ) => {
     if (!supabase || !profile || !name.trim() || !university.trim()) return;
-    const code = `SANKET-T91-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    const code = `SANKETRA-T91-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
     await supabase.from('team_invitations').insert({
       invite_code: code,
       invitee_name: name.trim(),
@@ -158,12 +158,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onGoHome }) => {
           <span className="w-11 h-11 flex items-center justify-center shrink-0">
             <img
               src="/images/sanket-logo-light.png"
-              alt="SANKET logo"
+              alt="SANKETRA logo"
               className="w-full h-full object-contain"
             />
           </span>
           <div>
-            <div className="font-heading font-bold text-lg">SANKET Administrator Console</div>
+            <div className="font-heading font-bold text-lg">SANKETRA Administrator Console</div>
             <div className="text-xs text-[#DFF4EA]/85">
               Governance, Approvals & Team 91 Onboarding (Private student notes remain encrypted/hidden)
             </div>

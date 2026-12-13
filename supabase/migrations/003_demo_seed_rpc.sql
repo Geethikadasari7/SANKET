@@ -1,5 +1,5 @@
 -- ============================================================================
--- SANKET: Migration 003 - Synthetic Demonstration Seed RPC (Optional)
+-- SANKETRA: Migration 003 - Synthetic Demonstration Seed RPC (Optional)
 -- Note: Only seeds clearly labelled synthetic engagement rows for an existing
 -- authenticated student profile so Personal Baseline Intelligence can be shown.
 -- ============================================================================

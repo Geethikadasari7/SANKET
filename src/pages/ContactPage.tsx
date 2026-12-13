@@ -122,7 +122,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, onOpenLega
                   <div>
                     <div className="font-semibold text-sm text-[#204F78]">Campus Pilot Inquiries</div>
                     <p className="text-xs text-slate-600 mt-0.5">
-                      Explore how SANKET integrates smoothly with university student advising and mentor teams.
+                      Explore how SANKETRA integrates smoothly with university student advising and mentor teams.
                     </p>
                   </div>
                 </div>

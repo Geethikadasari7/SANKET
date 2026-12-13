@@ -46,13 +46,13 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
           <div className="w-11 h-11 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
             <img
               src={transparent ? '/images/sanket-logo-light.png' : '/images/sanket-logo.png'}
-              alt="SANKET logo"
+              alt="SANKETRA logo"
               className="w-full h-full object-contain"
             />
           </div>
           <div>
             <span className="font-heading font-bold text-lg tracking-tight block leading-none">
-              SANKET
+              SANKETRA
             </span>
             <span
               className={`text-[11px] font-medium block mt-0.5 ${

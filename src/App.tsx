@@ -26,7 +26,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('SANKET ErrorBoundary:', error, info);
+    console.error('SANKETRA ErrorBoundary:', error, info);
   }
 
   render() {

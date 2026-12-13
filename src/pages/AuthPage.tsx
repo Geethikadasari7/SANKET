@@ -277,12 +277,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <div className="w-16 h-16 mx-auto flex items-center justify-center">
               <img
                 src="/images/sanket-logo.png"
-                alt="SANKET logo"
+                alt="SANKETRA logo"
                 className="w-full h-full object-contain"
               />
             </div>
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#204F78]">
-              {tab === 'login' ? 'Sign In to SANKET' : 'Create Your Account'}
+              {tab === 'login' ? 'Sign In to SANKETRA' : 'Create Your Account'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500">
               {isMentor

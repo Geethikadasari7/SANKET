@@ -91,13 +91,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenLegal })
           <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DFF4EA] text-[#117A72] text-xs font-bold uppercase tracking-wider self-start">
               <Sparkles className="w-3.5 h-3.5" />
-              About SANKET
+              About SANKETRA
             </div>
             <h1 className="mt-4 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#204F78] leading-tight">
               Technology that listens early, so humans can step in with care
             </h1>
             <p className="mt-4 text-base text-slate-600 leading-relaxed">
-              SANKET was created for ServiceNow Co-Innovation Day 2026 because university students rarely struggle all at once—warning signs appear quietly in everyday attendance, missed mentoring, and silent overwhelm long before a crisis.
+              SANKETRA was created for ServiceNow Co-Innovation Day 2026 because university students rarely struggle all at once—warning signs appear quietly in everyday attendance, missed mentoring, and silent overwhelm long before a crisis.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
@@ -183,7 +183,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenLegal })
                   Human-First Philosophy
                 </h3>
                 <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                  Technology never diagnoses students or replaces counsellors. SANKET surfaces transparent baseline observations under student consent so people decide and care together.
+                  Technology never diagnoses students or replaces counsellors. SANKETRA surfaces transparent baseline observations under student consent so people decide and care together.
                 </p>
               </div>
             </div>

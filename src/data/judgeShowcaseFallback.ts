@@ -88,7 +88,7 @@ const mkProfile = (id: string, name: string, dept: string, email: string) => ({
   full_name: name,
   email,
   phone: null,
-  university: 'SANKET Demo University',
+  university: 'SANKETRA Demo University',
   department: dept,
   is_demo: true,
   created_at: '2026-12-01T00:00:00Z',
@@ -109,7 +109,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-rahul', 'Rahul Sharma', 'Computer Science', 'rahul.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-rahul', 'Rahul Sharma', 'Computer Science', 'rahul.demo@sanketra.edu'),
     },
   },
   {
@@ -125,7 +125,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-aisha', 'Aisha Khan', 'Electronics', 'aisha.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-aisha', 'Aisha Khan', 'Electronics', 'aisha.demo@sanketra.edu'),
     },
   },
   {
@@ -141,7 +141,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-arjun', 'Arjun Reddy', 'Mechanical Engineering', 'arjun.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-arjun', 'Arjun Reddy', 'Mechanical Engineering', 'arjun.demo@sanketra.edu'),
     },
   },
   {
@@ -157,7 +157,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-meera', 'Meera Nair', 'Business Administration', 'meera.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-meera', 'Meera Nair', 'Business Administration', 'meera.demo@sanketra.edu'),
     },
   },
   {
@@ -173,7 +173,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-karthik', 'Karthik Rao', 'Computer Science', 'karthik.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-karthik', 'Karthik Rao', 'Computer Science', 'karthik.demo@sanketra.edu'),
     },
   },
   {
@@ -189,7 +189,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-sneha', 'Sneha Iyer', 'Civil Engineering', 'sneha.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-sneha', 'Sneha Iyer', 'Civil Engineering', 'sneha.demo@sanketra.edu'),
     },
   },
   {
@@ -205,7 +205,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-dev', 'Dev Patel', 'Information Technology', 'dev.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-dev', 'Dev Patel', 'Information Technology', 'dev.demo@sanketra.edu'),
     },
   },
   {
@@ -221,7 +221,7 @@ export const DEMO_MENTOR_ASSIGNMENTS: AssignmentRow[] = [
       preferred_language: 'English',
       is_demo: true,
       created_at: '2026-12-01T00:00:00Z',
-      profiles: mkProfile('demo-prof-nisha', 'Nisha Verma', 'Electrical Engineering', 'nisha.demo@sanket.edu'),
+      profiles: mkProfile('demo-prof-nisha', 'Nisha Verma', 'Electrical Engineering', 'nisha.demo@sanketra.edu'),
     },
   },
 ];

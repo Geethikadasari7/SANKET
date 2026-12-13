@@ -1,4 +1,4 @@
-# SANKET — Beyond Prediction. Into Prevention.
+# SANKETRA — Beyond Prediction. Into Prevention.
 
 Student Wellbeing Early Intervention Companion built by **Team 91** for ServiceNow Co-Innovation Day 2026 (Track 02 – Early Warning System).
 
@@ -55,7 +55,7 @@ UPDATE public.profiles
 SET role = 'admin', approval_status = 'approved'
 WHERE email = 'your-admin-email@example.com';
 ```
-3. Sign out and sign back in to open the **SANKET Administrator Console**, where you can approve mentors, assign students to mentors, and generate Team 91 demo invite codes.
+3. Sign out and sign back in to open the **SANKETRA Administrator Console**, where you can approve mentors, assign students to mentors, and generate Team 91 demo invite codes.
 
 ### Step F: Run Locally
 ```bash

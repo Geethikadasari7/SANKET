@@ -1,5 +1,5 @@
 -- ============================================================================
--- SANKET: Complete One-Click Supabase Setup Script
+-- SANKETRA: Complete One-Click Supabase Setup Script
 -- Safe to run once (or re-run). Includes schema, RLS, triggers, Realtime,
 -- synthetic demo RPC, and backfill for any already-registered Auth users.
 -- ============================================================================

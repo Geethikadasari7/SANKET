@@ -488,10 +488,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
           />
           <div className="relative z-10 text-center sm:text-left max-w-xl">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#DFF4EA]">
-              Join SANKET
+              Join SANKETRA
             </span>
             <h2 className="mt-1 font-heading text-2xl sm:text-3xl font-bold">
-              New to SANKET?
+              New to SANKETRA?
             </h2>
             <p className="mt-1.5 text-sm text-white/90">
               Create your account in under a minute or explore how early support flows across campus.

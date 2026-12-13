@@ -76,7 +76,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
             </div>
             <h1 className="font-heading text-2xl font-bold text-[#204F78]">Forgot Password</h1>
             <p className="mt-1.5 text-sm text-slate-600">
-              Recover your SANKET Student or Mentor account securely using your registered email.
+              Recover your SANKETRA Student or Mentor account securely using your registered email.
             </p>
           </div>
 

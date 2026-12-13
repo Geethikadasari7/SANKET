@@ -18,13 +18,13 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate, onOpenLegal 
               <div className="w-11 h-11 flex items-center justify-center shrink-0">
                 <img
                   src="/images/sanket-logo-light.png"
-                  alt="SANKET logo"
+                  alt="SANKETRA logo"
                   className="w-full h-full object-contain"
                 />
               </div>
               <div>
                 <div className="font-heading font-bold text-lg tracking-tight leading-none">
-                  SANKET
+                  SANKETRA
                 </div>
                 <div className="text-[11px] text-[#DFF4EA] mt-0.5">
                   Beyond Prediction. Into Prevention.
@@ -141,7 +141,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate, onOpenLegal 
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/70">
-          <span>© 2026 SANKET — Team 91 · ServiceNow Co-Innovation Day</span>
+          <span>© 2026 SANKETRA — Team 91 · ServiceNow Co-Innovation Day</span>
           <span>Track 02 – Student Wellbeing Early Intervention Companion</span>
         </div>
       </div>

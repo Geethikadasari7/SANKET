@@ -32,13 +32,13 @@ export const AboutUsView: React.FC = () => {
         <section className="bg-white rounded-3xl p-7 sm:p-10 border border-slate-200 border-t-4 border-t-[#1F4E79] shadow-sm space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F2FC] text-[#1F4E79] text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-[#0D9488]" />
-            About SANKET · ServiceNow Co-Innovation Day · Track 02
+            About SANKETRA · ServiceNow Co-Innovation Day · Track 02
           </div>
           <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#1F4E79]">
             Notice Early. Listen Kindly. Connect Faster.
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
-            <strong className="text-[#1F4E79]">SANKET</strong> (Student Wellbeing Early Intervention Companion) bridges silent student struggles and disconnected campus support offices. We empower mentors with clear routine cues while keeping care 100% human-led.
+            <strong className="text-[#1F4E79]">SANKETRA</strong> (Student Wellbeing Early Intervention Companion) bridges silent student struggles and disconnected campus support offices. We empower mentors with clear routine cues while keeping care 100% human-led.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3">
@@ -125,7 +125,7 @@ export const AboutUsView: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <Users className="w-5 h-5 text-[#1F4E79]" />
             <h2 className="font-heading text-xl font-bold text-[#1F4E79]">
-              Team 91 — Builders of SANKET
+              Team 91 — Builders of SANKETRA
             </h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

@@ -498,13 +498,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
             <span className="w-9 h-9 flex items-center justify-center shrink-0">
               <img
                 src="/images/sanket-logo-light.png"
-                alt="SANKET logo"
+                alt="SANKETRA logo"
                 className="w-full h-full object-contain"
               />
             </span>
             <div>
               <div className="font-heading font-bold text-lg tracking-tight leading-none">
-                SANKET
+                SANKETRA
               </div>
               <div className="text-[11px] text-[#DFF4EA]/90 mt-0.5 hidden sm:block">
                 Student Companion
@@ -632,12 +632,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                   <span className="w-9 h-9 flex items-center justify-center shrink-0">
                     <img
                       src="/images/sanket-logo-light.png"
-                      alt="SANKET logo"
+                      alt="SANKETRA logo"
                       className="w-full h-full object-contain"
                     />
                   </span>
                   <div>
-                    <div className="font-heading font-bold text-lg leading-none">SANKET</div>
+                    <div className="font-heading font-bold text-lg leading-none">SANKETRA</div>
                     <div className="text-[11px] text-[#DFF4EA]/90 mt-1">Student Companion</div>
                   </div>
                 </div>
@@ -725,7 +725,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
         {loading ? (
           <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-500">
-            Loading your SANKET records...
+            Loading your SANKETRA records...
           </div>
         ) : (
           <>
@@ -937,7 +937,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                         Building your personal baseline
                       </div>
                       <p className="mt-2 text-sm text-slate-700 leading-relaxed">
-                        SANKET never invents scores or compares you to classmates. Once at least 3 routine periods are recorded under your consent, your personal baseline comparison appears here. For live Co-Innovation Day demonstration, you may load synthetic demonstration history using the button above.
+                        SANKETRA never invents scores or compares you to classmates. Once at least 3 routine periods are recorded under your consent, your personal baseline comparison appears here. For live Co-Innovation Day demonstration, you may load synthetic demonstration history using the button above.
                       </p>
                     </div>
                   ) : (
@@ -1005,7 +1005,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                       </div>
 
                       <div className="mt-4 p-4 rounded-xl bg-[#DFF4EA]/60 border border-[#B5E5D0] text-xs text-slate-700">
-                        <strong>Explainability Note:</strong> Your activity trends help your mentor notice when supportive outreach may help. SANKET never calculates clinical scores or automated mental-health labels.
+                        <strong>Explainability Note:</strong> Your activity trends help your mentor notice when supportive outreach may help. SANKETRA never calculates clinical scores or automated mental-health labels.
                       </div>
                     </>
                   )}
@@ -1598,7 +1598,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                 )}
 
                 <div className="p-4 rounded-xl bg-[#F0E8F8] border border-[#D8C5EC] text-xs text-[#204F78] leading-relaxed">
-                  <strong>Safeguarding Notice:</strong> Private journal notes are withheld from mentors and administrators. However, SANKET cannot promise absolute confidentiality in situations where a student clearly discloses immediate harm requiring urgent institutional safeguarding escalation.
+                  <strong>Safeguarding Notice:</strong> Private journal notes are withheld from mentors and administrators. However, SANKETRA cannot promise absolute confidentiality in situations where a student clearly discloses immediate harm requiring urgent institutional safeguarding escalation.
                 </div>
               </div>
             )}

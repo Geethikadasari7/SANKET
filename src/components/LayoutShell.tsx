@@ -280,7 +280,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
             <div className="relative w-72 max-w-[85vw] bg-white p-5 flex flex-col justify-between z-50 shadow-xl">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-heading font-bold text-lg text-[#1F4E79]">SANKET</span>
+                  <span className="font-heading font-bold text-lg text-[#1F4E79]">SANKETRA</span>
                   <button
                     type="button"
                     onClick={() => setMobileMenuOpen(false)}

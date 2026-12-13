@@ -40,7 +40,7 @@ export const StudentServices: React.FC = () => {
       <div className="rounded-2xl bg-[#EFF6F1] border border-[#A9C5AE] p-4 flex items-start gap-3 text-xs sm:text-sm text-[#263431]">
         <Info className="w-5 h-5 text-[#153F3B] shrink-0 mt-0.5" />
         <p>
-          <strong>Demonstration Content Notice:</strong> Department contacts, office hours, and campus locations shown below are fictional demonstration content for SANKET prototype evaluation.
+          <strong>Demonstration Content Notice:</strong> Department contacts, office hours, and campus locations shown below are fictional demonstration content for SANKETRA prototype evaluation.
         </p>
       </div>
 

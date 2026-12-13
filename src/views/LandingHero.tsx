@@ -36,7 +36,7 @@ export const LandingHero: React.FC = () => {
           </h1>
 
           <p className="text-sm sm:text-lg text-slate-600 leading-relaxed">
-            SANKET notices drops in a student’s normal routine, listens through voluntary check-ins, and helps mentors connect students to the right campus team—without scores or labels.
+            SANKETRA notices drops in a student’s normal routine, listens through voluntary check-ins, and helps mentors connect students to the right campus team—without scores or labels.
           </p>
 
           {/* 5-Stage Colorful Workflow Pills matching Slide 2 */}
@@ -167,7 +167,7 @@ export const LandingHero: React.FC = () => {
         {/* Boxless Colorful Challenge Scenario Strip matching Slide 1 */}
         <section className="max-w-4xl w-full mx-auto pt-2">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#7D3C98] text-center mb-4">
-            Why Universities Need SANKET (ServiceNow Scenario)
+            Why Universities Need SANKETRA (ServiceNow Scenario)
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
             {[
@@ -199,7 +199,7 @@ export const LandingHero: React.FC = () => {
       </main>
 
       <footer className="py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        SANKET Demo Prototype · Team 91 · Fictional Student Records Only
+        SANKETRA Demo Prototype · Team 91 · Fictional Student Records Only
       </footer>
     </div>
   );

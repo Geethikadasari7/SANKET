@@ -376,7 +376,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
               : 'Mentor Approval Pending'}
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Hello <strong>{profile?.full_name}</strong>. To protect student wellbeing data, mentor accounts must be verified and approved by a SANKET Administrator before assigned student records become accessible.
+            Hello <strong>{profile?.full_name}</strong>. To protect student wellbeing data, mentor accounts must be verified and approved by a SANKETRA Administrator before assigned student records become accessible.
           </p>
           <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-slate-200 text-xs text-slate-600">
             Status: <StatusBadge status={profile?.approval_status ?? 'pending'} /> · University:{' '}
@@ -713,13 +713,13 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
             <span className="w-9 h-9 flex items-center justify-center shrink-0">
               <img
                 src="/images/sanket-logo-light.png"
-                alt="SANKET logo"
+                alt="SANKETRA logo"
                 className="w-full h-full object-contain"
               />
             </span>
             <div>
               <div className="font-heading font-bold text-lg tracking-tight leading-none">
-                SANKET
+                SANKETRA
               </div>
               <div className="text-[11px] text-[#DFF4EA]/90 mt-0.5 hidden sm:block">
                 Faculty Mentor Workspace
@@ -847,12 +847,12 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                   <span className="w-9 h-9 flex items-center justify-center shrink-0">
                     <img
                       src="/images/sanket-logo-light.png"
-                      alt="SANKET logo"
+                      alt="SANKETRA logo"
                       className="w-full h-full object-contain"
                     />
                   </span>
                   <div>
-                    <div className="font-heading font-bold text-lg leading-none">SANKET</div>
+                    <div className="font-heading font-bold text-lg leading-none">SANKETRA</div>
                     <div className="text-[11px] text-[#DFF4EA]/90 mt-1">
                       Faculty Mentor Workspace
                     </div>

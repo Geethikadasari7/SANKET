@@ -73,7 +73,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onDone }) 
             <CheckCircle2 className="w-5 h-5 shrink-0" />
             <div>
               <div className="font-semibold">Password updated securely!</div>
-              <div className="text-xs mt-1">Redirecting you into SANKET...</div>
+              <div className="text-xs mt-1">Redirecting you into SANKETRA...</div>
             </div>
           </div>
         ) : (
