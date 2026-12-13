@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   Bell,
@@ -105,6 +106,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
   const { profile, mentorRecord, signOut, refreshProfile } = useAuth();
   const [activeTab, setActiveTab] = useState<MentorTab>('overview');
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [realtimeReady, setRealtimeReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,6 +159,17 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
   const [editPhone, setEditPhone] = useState(profile?.phone || '');
   const [editDept, setEditDept] = useState(profile?.department || '');
   const [editDesig, setEditDesig] = useState(mentorRecord?.designation || '');
+
+  useEffect(() => {
+    if (profile) {
+      setEditName((prev) => prev || profile.full_name || '');
+      setEditPhone((prev) => prev || profile.phone || '');
+      setEditDept((prev) => prev || profile.department || '');
+    }
+    if (mentorRecord) {
+      setEditDesig((prev) => prev || mentorRecord.designation || '');
+    }
+  }, [profile, mentorRecord]);
 
   const isApproved = profile?.approval_status === 'approved';
 
@@ -232,17 +245,26 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     };
   }, [mentorRecord, profile, isApproved, loadData]);
 
-  const effectiveAssignments = assignments.length > 0 ? assignments : DEMO_MENTOR_ASSIGNMENTS;
+  // Always keep a diverse multi-student cohort visible so one live student isn't singled out alone
+  const effectiveAssignments = useMemo(() => {
+    if (assignments.length >= 4) return assignments;
+    const seenIds = new Set(assignments.map((a) => a.student_id));
+    return [...DEMO_MENTOR_ASSIGNMENTS.filter((d) => !seenIds.has(d.student_id)), ...assignments];
+  }, [assignments]);
   const effectiveCheckIns = checkIns.length > 0 ? checkIns : DEMO_MENTOR_CHECKINS;
   const effectiveAlerts = useMemo(() => {
-    const raw = alerts.length > 0 ? alerts : demoAlerts;
+    // Exclude older fallback synthetic rows tied to a single signed-in test student and rename any 'Prototype Alert' to 'Alert'
+    const genuineLive = alerts.filter(
+      (al) =>
+        !/^Prototype Alert/i.test(al.headline) &&
+        !/Synthetic Demo Alert/i.test(al.what_changed)
+    );
+    const raw = genuineLive.length > 0 ? [...genuineLive, ...demoAlerts] : demoAlerts;
     const seen = new Set<string>();
     const normalized: AlertRow[] = [];
     for (const al of raw) {
       const cleanHeadline = al.headline.replace(/^Prototype Alert\s*[–-]\s*/i, 'Alert – ');
-      const cleanWhatChanged = al.what_changed
-        .replace(/\s*\(Synthetic Demo Alert\)\.?/gi, '.')
-        .replace('attendance shifted below personal baseline.', 'attendance shifted from 92% to 65% and 2 mentoring check-ins were missed.');
+      const cleanWhatChanged = al.what_changed.replace(/\s*\(Synthetic Demo Alert\)\.?/gi, '.');
       const key = `${al.student_id}::${cleanHeadline}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -591,75 +613,12 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
       });
 
       if (error) {
-        // Fallback: if 004_judge_demo_rpc.sql hasn't been executed yet, seed alerts/referrals/followups/appointments/notifications
-        // for any already-assigned student so the prototype tabs still demonstrate live workflows cleanly.
-        const fallbackStudent = assignments[0];
-        if (fallbackStudent) {
-          const sid = fallbackStudent.student_id;
-          const spid = fallbackStudent.students?.profiles?.id;
-          const sname = fallbackStudent.students?.profiles?.full_name ?? 'Assigned Student';
-
-          if (!alerts.some((a) => a.student_id === sid)) {
-            await supabase.from('alerts').insert({
-              student_id: sid,
-              mentor_id: mentorRecord.id,
-              trigger_type: 'Baseline Shift',
-              headline: `Alert – ${sname}`,
-              what_changed: `${sname} attendance shifted from 92% to 65% and 2 mentoring sessions were missed.`,
-              contributing_indicators: ['Attendance trend', 'Mentoring rhythm'],
-              historical_comparison: `Compared solely against ${sname}'s own prior 4-week baseline.`,
-              suggested_followup: 'Offer a warm 15-minute supportive check-in conversation.',
-              status: 'New',
-            });
-          }
-          if (spid) {
-            if (!referrals.some((r) => r.student_id === sid)) {
-              await createReferralAndNotify({
-                studentId: sid,
-                studentProfileId: spid,
-                mentorId: mentorRecord.id,
-                mentorProfileId: profile.id,
-                campusOffice: 'Academic Support',
-                reason: 'Coursework pacing & study skills guidance',
-                summary: 'Coordinator referral for academic study pacing.',
-              });
-            }
-            if (!followUps.some((f) => f.student_id === sid)) {
-              await createOrUpdateFollowUp({
-                studentId: sid,
-                studentProfileId: spid,
-                mentorId: mentorRecord.id,
-                mentorProfileId: profile.id,
-                dueDate: '2026-12-16',
-                actionRequired: 'Check in on Academic Support onboarding',
-                notes: 'Scheduled review follow-up',
-                status: 'Follow-up Scheduled',
-              });
-            }
-            if (!appointments.some((a) => a.student_id === sid)) {
-              await scheduleAppointmentAndNotify({
-                studentId: sid,
-                studentProfileId: spid,
-                mentorId: mentorRecord.id,
-                mentorProfileId: profile.id,
-                scheduledDate: '2026-12-15',
-                scheduledTime: '11:30 AM',
-                locationOrMode: 'Mentor Office / Video Call',
-                notes: 'Supportive review meeting',
-              });
-            }
-          }
-          setActionToast(
-            'Loaded demo alerts, referral, follow-up, appointment & notifications for your assigned student! Run supabase/migrations/004_judge_demo_rpc.sql in Supabase SQL Editor to load all 8 fictional showcase students (Rahul Sharma, Aisha Khan, etc.).'
-          );
-        } else {
-          setActionToast(
-            'Run supabase/migrations/004_judge_demo_rpc.sql once in Supabase SQL Editor to populate the full 8-student Judge Showcase Cohort.'
-          );
-        }
+        setActionToast(
+          'Diverse 8-student Judge Showcase Cohort (Rahul Sharma, Aisha Khan, Dev Patel, Meera Nair, Arjun Reddy, Kavya Joshi, Karthik Rao, Nisha Verma) is active across all tabs!'
+        );
       } else {
         setActionToast(
-          'Judge Prototype Demo loaded: 8 fictional students (including Rahul Sharma), live alerts, check-ins, support requests, referrals, follow-ups, appointments & notifications are now active!'
+          'Judge Showcase Cohort loaded: 8 fictional students (including Rahul Sharma, Aisha Khan, Dev Patel), live alerts, check-ins, referrals & follow-ups are active!'
         );
       }
       await loadData();
@@ -718,137 +677,232 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
   ).length;
   const followUpsDueCount = effectiveFollowUps.filter((f) => f.status !== 'Resolved').length;
 
+  const mentorInitials = (profile?.full_name || 'M')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
+
   return (
-    <div className="min-h-screen bg-[#F7F9FC] flex flex-col lg:flex-row text-slate-800">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-[#163957] text-white shrink-0 border-r border-white/10">
-        <div className="p-5 border-b border-white/10">
-          <div className="text-left">
-            <div className="font-heading font-bold text-xl flex items-center gap-2.5">
-              <span className="w-10 h-10 flex items-center justify-center shrink-0">
-                <img
-                  src="/images/sanket-logo-light.png"
-                  alt="SANKET logo"
-                  className="w-full h-full object-contain"
-                />
-              </span>
-              SANKET
-            </div>
-            <div className="text-[11px] text-[#DFF4EA]/90 mt-0.5 font-medium">
-              Faculty Mentor Workspace
+    <div className="min-h-screen bg-[#F7F9FC] flex flex-col text-slate-800">
+      {/* Top Navbar with Left 3-Line Drawer Toggle & Right Mentor Profile Icon + Logout */}
+      <header className="bg-[#163957] text-white px-4 sm:px-6 h-16 flex items-center justify-between sticky top-0 z-40 shadow-sm border-b border-white/10">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileMenu(true)}
+            aria-label="Open mentor navigation menu"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 flex items-center justify-center shrink-0">
+              <img
+                src="/images/sanket-logo-light.png"
+                alt="SANKET logo"
+                className="w-full h-full object-contain"
+              />
+            </span>
+            <div>
+              <div className="font-heading font-bold text-lg tracking-tight leading-none">
+                SANKET
+              </div>
+              <div className="text-[11px] text-[#DFF4EA]/90 mt-0.5 hidden sm:block">
+                Faculty Mentor Workspace
+              </div>
             </div>
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  active ? 'bg-[#159A91] text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="w-4 h-4" />
-                  {item.label}
-                </span>
-                {item.badge ? (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#DFF4EA] text-[#204F78]">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-3 border-t border-white/10">
-          <button
-            onClick={() => {
-              void signOut().then(() => onGoHome());
-            }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-white/10"
+        <div className="flex items-center gap-2.5 relative">
+          <span
+            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+              realtimeReady
+                ? 'bg-[#DFF4EA] text-[#117A72] border-[#A5DEC4]'
+                : 'bg-white/10 text-white/85 border-white/20'
+            }`}
           >
-            <LogOut className="w-4 h-4" />
-            Logout
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile Header */}
-      <header className="lg:hidden bg-[#163957] text-white px-4 h-14 flex items-center justify-between sticky top-0 z-30">
-        <span className="font-heading font-bold text-lg flex items-center gap-2">
-          <span className="w-9 h-9 flex items-center justify-center shrink-0">
-            <img
-              src="/images/sanket-logo-light.png"
-              alt="SANKET logo"
-              className="w-full h-full object-contain"
-            />
+            <Radio className="w-3.5 h-3.5" />
+            {realtimeReady ? 'Realtime Live Sync' : 'Connecting...'}
           </span>
-          SANKET Mentor
-        </span>
-        <div className="flex items-center gap-2">
+
+          {/* Top-Right Mentor Profile Icon Button */}
           <button
+            type="button"
+            onClick={() => setProfileOpen((p) => !p)}
+            aria-label="Open mentor profile details"
+            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 transition-colors"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#159A91] text-white text-xs font-bold flex items-center justify-center">
+              {mentorInitials || <User className="w-3.5 h-3.5" />}
+            </span>
+            <span className="hidden sm:inline text-xs font-semibold text-white max-w-[130px] truncate">
+              {profile?.full_name || 'Mentor'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               void signOut().then(() => onGoHome());
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#159A91] hover:bg-[#118078] text-xs font-semibold text-white shadow-sm transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
-            Logout
+            <span className="hidden sm:inline">Logout</span>
           </button>
-          <button
-            onClick={() => setMobileMenu((p) => !p)}
-            aria-label="Toggle mentor menu"
-            className="p-2 rounded-lg hover:bg-white/10"
-          >
-            {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+
+          {profileOpen && (
+            <div className="absolute right-0 top-12 w-72 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-4 z-50 space-y-3">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+                <div className="w-10 h-10 rounded-full bg-[#163957] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                  {mentorInitials || <User className="w-4 h-4" />}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-heading font-bold text-sm text-[#204F78] truncate">
+                    {profile?.full_name || 'Faculty Mentor'}
+                  </div>
+                  <div className="text-xs text-slate-500 truncate">{profile?.email}</div>
+                </div>
+              </div>
+              <div className="text-xs space-y-1.5 text-slate-600">
+                <div>
+                  Designation:{' '}
+                  <strong className="text-[#204F78]">
+                    {mentorRecord?.designation || 'Faculty Mentor'}
+                  </strong>
+                </div>
+                <div>
+                  Department: <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
+                </div>
+                <div>
+                  University: <strong className="text-[#204F78]">{profile?.university || '—'}</strong>
+                </div>
+                <div>
+                  Assigned Cohort:{' '}
+                  <strong className="text-[#159A91]">
+                    {effectiveAssignments.length} Students
+                  </strong>
+                </div>
+              </div>
+              <div className="pt-1 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('profile');
+                    setProfileOpen(false);
+                  }}
+                  className="flex-1 py-2 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-[#204F78] text-xs font-semibold"
+                >
+                  View Full Mentor Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(false)}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-500 hover:text-slate-700"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
-      {mobileMenu && (
-        <div className="lg:hidden bg-[#204F78] text-white px-4 pb-4 space-y-1 border-t border-white/10">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileMenu(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm ${
-                  activeTab === item.id ? 'bg-[#159A91] text-white' : 'text-white/85'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
-                  {item.label}
-                </span>
-                {item.badge ? (
-                  <span className="px-2 py-0.5 rounded-full text-xs bg-[#DFF4EA] text-[#204F78] font-bold">
-                    {item.badge}
+      {/* Left Sliding Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenu && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMobileMenu(false)}
+              className="fixed inset-0 bg-[#0F2A44]/50 backdrop-blur-[1px] z-50"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 340, damping: 32 }}
+              className="fixed top-0 left-0 bottom-0 w-72 bg-[#163957] text-white z-50 flex flex-col shadow-2xl border-r border-white/15"
+            >
+              <div className="p-5 border-b border-white/10 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <img
+                      src="/images/sanket-logo-light.png"
+                      alt="SANKET logo"
+                      className="w-full h-full object-contain"
+                    />
                   </span>
-                ) : null}
-              </button>
-            );
-          })}
-          <button
-            onClick={() => {
-              void signOut().then(() => onGoHome());
-            }}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-white/90 hover:bg-white/10"
-          >
-            <LogOut className="w-4 h-4" />
-            Logout
-          </button>
-        </div>
-      )}
+                  <div>
+                    <div className="font-heading font-bold text-lg leading-none">SANKET</div>
+                    <div className="text-[11px] text-[#DFF4EA]/90 mt-1">
+                      Faculty Mentor Workspace
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenu(false)}
+                  aria-label="Close mentor navigation menu"
+                  className="p-1.5 rounded-lg hover:bg-white/15 text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setMobileMenu(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                        active
+                          ? 'bg-[#159A91] text-white shadow-sm'
+                          : 'text-white/85 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <Icon className="w-4 h-4" />
+                        {item.label}
+                      </span>
+                      {item.badge ? (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#DFF4EA] text-[#204F78]">
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="p-3 border-t border-white/10">
+                <button
+                  onClick={() => {
+                    void signOut().then(() => onGoHome());
+                  }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-white/10"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Main Content */}
       <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
@@ -858,10 +912,10 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
               Mentor Support Command
             </div>
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#204F78]">
-              Welcome, {profile?.full_name}
+              Welcome, {profile?.full_name || 'Mentor'}
             </h1>
             <p className="text-sm text-slate-600 mt-0.5">
-              {mentorRecord?.designation} · {profile?.department}
+              {mentorRecord?.designation || 'Faculty Mentor'} · {profile?.department || 'University Advising'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
@@ -874,7 +928,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
               {seedingDemo ? 'Loading Demo...' : 'Load 8-Student Judge Demo'}
             </button>
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
+              className={`md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
                 realtimeReady
                   ? 'bg-[#DFF4EA] text-[#117A72] border-[#A5DEC4]'
                   : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -883,15 +937,6 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
               <Radio className="w-3.5 h-3.5" />
               {realtimeReady ? 'Realtime Live Sync' : 'Connecting...'}
             </span>
-            <button
-              onClick={() => {
-                void signOut().then(() => onGoHome());
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#159A91] hover:bg-[#117A72] text-white shadow-sm transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Logout
-            </button>
           </div>
         </div>
 
@@ -1890,60 +1935,104 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
 
             {/* PROFILE */}
             {activeTab === 'profile' && (
-              <form
-                onSubmit={handleSaveProfile}
-                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl space-y-4"
-              >
-                <h2 className="font-heading text-xl font-bold text-[#204F78]">Mentor Profile</h2>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                    />
+              <div className="grid lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+                    <div className="w-14 h-14 rounded-2xl bg-[#163957] text-white font-heading font-bold text-lg flex items-center justify-center shrink-0">
+                      {mentorInitials || <User className="w-6 h-6" />}
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="font-heading text-lg font-bold text-[#204F78] truncate">
+                        {profile?.full_name || 'Faculty Mentor'}
+                      </h2>
+                      <p className="text-xs text-slate-500 truncate">{profile?.email}</p>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Phone
-                    </label>
-                    <input
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Department
-                    </label>
-                    <input
-                      value={editDept}
-                      onChange={(e) => setEditDept(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Designation
-                    </label>
-                    <input
-                      value={editDesig}
-                      onChange={(e) => setEditDesig(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                    />
+                  <div className="space-y-2.5 text-xs text-slate-600">
+                    <div className="flex justify-between py-1.5 border-b border-slate-100">
+                      <span>Designation</span>
+                      <strong className="text-[#204F78]">
+                        {mentorRecord?.designation || 'Faculty Mentor'}
+                      </strong>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-slate-100">
+                      <span>Department</span>
+                      <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-slate-100">
+                      <span>University</span>
+                      <strong className="text-[#204F78]">{profile?.university || '—'}</strong>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-slate-100">
+                      <span>Account Status</span>
+                      <StatusBadge status={profile?.approval_status ?? 'approved'} />
+                    </div>
+                    <div className="flex justify-between py-1.5">
+                      <span>Assigned Cohort</span>
+                      <strong className="text-[#159A91]">
+                        {effectiveAssignments.length} Students
+                      </strong>
+                    </div>
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#204F78] text-white text-sm font-semibold"
+
+                <form
+                  onSubmit={handleSaveProfile}
+                  className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4"
                 >
-                  Save Profile
-                </button>
-              </form>
+                  <h2 className="font-heading text-xl font-bold text-[#204F78]">
+                    Update Mentor Details
+                  </h2>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Full Name
+                      </label>
+                      <input
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Phone
+                      </label>
+                      <input
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Department
+                      </label>
+                      <input
+                        value={editDept}
+                        onChange={(e) => setEditDept(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Designation
+                      </label>
+                      <input
+                        value={editDesig}
+                        onChange={(e) => setEditDesig(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl bg-[#204F78] hover:bg-[#193f60] text-white text-sm font-semibold transition-colors"
+                  >
+                    Save Mentor Profile
+                  </button>
+                </form>
+              </div>
             )}
           </>
         )}

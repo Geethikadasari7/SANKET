@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
   Bell,
@@ -144,6 +145,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
   const { profile, studentRecord, signOut, refreshProfile } = useAuth();
   const [activeTab, setActiveTab] = useState<StudentTab>('overview');
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [realtimeReady, setRealtimeReady] = useState(false);
 
@@ -471,135 +473,230 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
   const langPrompt = LANGUAGE_PROMPTS[language] || LANGUAGE_PROMPTS.English;
 
+  const studentInitials = (profile?.full_name || 'S')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
+
   return (
-    <div className="min-h-screen bg-[#F7F9FC] flex flex-col lg:flex-row text-slate-800">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-[#204F78] text-white shrink-0">
-        <div className="p-5 border-b border-white/10 flex items-center justify-between">
-          <div className="text-left">
-            <div className="font-heading font-bold text-xl tracking-tight flex items-center gap-2.5">
-              <span className="w-10 h-10 flex items-center justify-center shrink-0">
-                <img
-                  src="/images/sanket-logo-light.png"
-                  alt="SANKET logo"
-                  className="w-full h-full object-contain"
-                />
-              </span>
-              SANKET
+    <div className="min-h-screen bg-[#F7F9FC] flex flex-col text-slate-800">
+      {/* Top Navbar with Left 3-Line Drawer Toggle & Right Profile Icon + Logout */}
+      <header className="bg-[#204F78] text-white px-4 sm:px-6 h-16 flex items-center justify-between sticky top-0 z-40 shadow-sm border-b border-white/10">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileMenu(true)}
+            aria-label="Open navigation menu"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 flex items-center justify-center shrink-0">
+              <img
+                src="/images/sanket-logo-light.png"
+                alt="SANKET logo"
+                className="w-full h-full object-contain"
+              />
+            </span>
+            <div>
+              <div className="font-heading font-bold text-lg tracking-tight leading-none">
+                SANKET
+              </div>
+              <div className="text-[11px] text-[#DFF4EA]/90 mt-0.5 hidden sm:block">
+                Student Companion
+              </div>
             </div>
-            <div className="text-[11px] text-[#DFF4EA]/90 mt-1">Student Companion</div>
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  active ? 'bg-[#159A91] text-white shadow-sm' : 'text-white/80 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="w-4 h-4" />
-                  {item.label}
-                </span>
-                {item.badge ? (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#DFF4EA] text-[#204F78]">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-3 border-t border-white/10">
-          <button
-            onClick={() => {
-              void signOut().then(() => onGoHome());
-            }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10"
+        <div className="flex items-center gap-2.5 relative">
+          <span
+            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+              realtimeReady
+                ? 'bg-[#DFF4EA] text-[#117A72] border-[#A5DEC4]'
+                : 'bg-white/10 text-white/85 border-white/20'
+            }`}
           >
-            <LogOut className="w-4 h-4" />
-            Logout
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile Top Header */}
-      <header className="lg:hidden bg-[#204F78] text-white px-4 h-14 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center gap-2 font-heading font-bold text-lg">
-          <span className="w-9 h-9 flex items-center justify-center shrink-0">
-            <img
-              src="/images/sanket-logo-light.png"
-              alt="SANKET logo"
-              className="w-full h-full object-contain"
-            />
+            <Radio className="w-3.5 h-3.5" />
+            {realtimeReady ? 'Realtime Live' : 'Connecting...'}
           </span>
-          SANKET
-        </div>
-        <div className="flex items-center gap-2">
+
+          {/* Top-Right Profile Icon Button */}
           <button
+            type="button"
+            onClick={() => setProfileOpen((p) => !p)}
+            aria-label="Open student profile details"
+            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 transition-colors"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#159A91] text-white text-xs font-bold flex items-center justify-center">
+              {studentInitials || <User className="w-3.5 h-3.5" />}
+            </span>
+            <span className="hidden sm:inline text-xs font-semibold text-white max-w-[130px] truncate">
+              {profile?.full_name || 'Student'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               void signOut().then(() => onGoHome());
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#159A91] hover:bg-[#118078] text-xs font-semibold text-white shadow-sm transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
-            Logout
+            <span className="hidden sm:inline">Logout</span>
           </button>
-          <button
-            onClick={() => setMobileMenu((p) => !p)}
-            aria-label="Toggle student menu"
-            className="p-2 rounded-lg hover:bg-white/10"
-          >
-            {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+
+          {profileOpen && (
+            <div className="absolute right-0 top-12 w-72 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-4 z-50 space-y-3">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+                <div className="w-10 h-10 rounded-full bg-[#204F78] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                  {studentInitials || <User className="w-4 h-4" />}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-heading font-bold text-sm text-[#204F78] truncate">
+                    {profile?.full_name || 'Student'}
+                  </div>
+                  <div className="text-xs text-slate-500 truncate">{profile?.email}</div>
+                </div>
+              </div>
+              <div className="text-xs space-y-1.5 text-slate-600">
+                <div>
+                  Department: <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
+                </div>
+                <div>
+                  Year:{' '}
+                  <strong className="text-[#204F78]">
+                    {studentRecord?.year_of_study || 'Second Year'}
+                  </strong>
+                </div>
+                <div>
+                  Student ID:{' '}
+                  <strong className="text-[#204F78]">
+                    {studentRecord?.student_code || 'STU2026-DEMO'}
+                  </strong>
+                </div>
+                <div>
+                  Mentor: <strong className="text-[#159A91]">{assignedMentorName}</strong>
+                </div>
+              </div>
+              <div className="pt-1 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('profile');
+                    setProfileOpen(false);
+                  }}
+                  className="flex-1 py-2 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-[#204F78] text-xs font-semibold"
+                >
+                  Edit Full Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(false)}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-500 hover:text-slate-700"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
-      {mobileMenu && (
-        <div className="lg:hidden bg-[#204F78] text-white px-4 pb-4 space-y-1 border-t border-white/10">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileMenu(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm ${
-                  activeTab === item.id ? 'bg-[#159A91] text-white' : 'text-white/85'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
-                  {item.label}
-                </span>
-                {item.badge ? (
-                  <span className="px-2 py-0.5 rounded-full text-xs bg-[#DFF4EA] text-[#204F78] font-bold">
-                    {item.badge}
+      {/* Left Sliding Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenu && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMobileMenu(false)}
+              className="fixed inset-0 bg-[#0F2A44]/50 backdrop-blur-[1px] z-50"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 340, damping: 32 }}
+              className="fixed top-0 left-0 bottom-0 w-72 bg-[#204F78] text-white z-50 flex flex-col shadow-2xl border-r border-white/15"
+            >
+              <div className="p-5 border-b border-white/10 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <img
+                      src="/images/sanket-logo-light.png"
+                      alt="SANKET logo"
+                      className="w-full h-full object-contain"
+                    />
                   </span>
-                ) : null}
-              </button>
-            );
-          })}
-          <button
-            onClick={() => {
-              void signOut().then(() => onGoHome());
-            }}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-white/90 hover:bg-white/10"
-          >
-            <LogOut className="w-4 h-4" />
-            Logout
-          </button>
-        </div>
-      )}
+                  <div>
+                    <div className="font-heading font-bold text-lg leading-none">SANKET</div>
+                    <div className="text-[11px] text-[#DFF4EA]/90 mt-1">Student Companion</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenu(false)}
+                  aria-label="Close navigation menu"
+                  className="p-1.5 rounded-lg hover:bg-white/15 text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setMobileMenu(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                        active
+                          ? 'bg-[#159A91] text-white shadow-sm'
+                          : 'text-white/85 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <Icon className="w-4 h-4" />
+                        {item.label}
+                      </span>
+                      {item.badge ? (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#DFF4EA] text-[#204F78]">
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="p-3 border-t border-white/10">
+                <button
+                  onClick={() => {
+                    void signOut().then(() => onGoHome());
+                  }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Main Content */}
       <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
@@ -612,7 +709,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
               Your well-being matters. We’re here to listen.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 md:hidden">
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
                 realtimeReady
@@ -621,17 +718,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
               }`}
             >
               <Radio className="w-3.5 h-3.5" />
-              {realtimeReady ? 'Realtime Live' : 'Connecting Realtime...'}
+              {realtimeReady ? 'Realtime Live' : 'Connecting...'}
             </span>
-            <button
-              onClick={() => {
-                void signOut().then(() => onGoHome());
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#204F78] hover:bg-[#193f60] text-white shadow-sm transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Logout
-            </button>
           </div>
         </div>
 

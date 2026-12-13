@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -30,6 +30,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, onOpenLega
     text: string;
   } | null>(null);
 
+  useEffect(() => {
+    if (statusMessage?.type !== 'success') return;
+    const timer = window.setTimeout(() => setStatusMessage(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [statusMessage]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
@@ -47,7 +53,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, onOpenLega
       await submitContactMessage({ name, email, subject, message });
       setStatusMessage({
         type: 'success',
-        text: 'Thank you for reaching out! Team 91 has received your message.',
+        text: 'Thank you for contacting us! Team 91 will reach out to you.',
       });
       setName('');
       setEmail('');

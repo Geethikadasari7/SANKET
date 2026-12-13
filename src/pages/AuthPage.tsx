@@ -256,15 +256,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-slate-800">
+    <div className="min-h-screen flex flex-col bg-[#0F2A44] text-slate-800">
       <SupabaseSetupBanner />
       <PublicNavbar
         currentRoute={isMentor ? 'auth-mentor' : 'auth-student'}
         onNavigate={onNavigate}
       />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-14">
-        <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-9 space-y-6">
+      <main className="relative flex-1 flex items-center justify-center px-4 py-10 sm:py-14 overflow-hidden">
+        <img
+          src="/images/hero-advisor-courtyard.jpg"
+          alt="University campus courtyard"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F2A44]/85 via-[#183E63]/75 to-[#115E59]/75 backdrop-blur-[2px]" />
+
+        <div className="relative z-10 w-full max-w-lg bg-white/95 backdrop-blur-xl rounded-3xl border border-white/40 shadow-2xl p-6 sm:p-9 space-y-6">
           {/* Clean Header */}
           <div className="text-center space-y-2">
             <div className="w-16 h-16 mx-auto flex items-center justify-center">
@@ -430,7 +437,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 className="w-full py-3 rounded-xl bg-[#159A91] hover:bg-[#118078] disabled:opacity-60 text-white font-semibold text-sm transition-colors"
               >
                 {loading
-                  ? 'Signing in...'
+                  ? isMentor
+                    ? 'Signing in...'
+                    : 'Logging in...'
                   : isMentor
                   ? 'Sign In as Mentor'
                   : 'Sign In as Student'}
