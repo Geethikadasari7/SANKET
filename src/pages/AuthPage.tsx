@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
+  Compass,
   Eye,
   EyeOff,
   GraduationCap,
+  HeartHandshake,
   KeyRound,
+  Loader2,
   Mail,
+  ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import { PublicNavbar, PublicRoute } from '../components/PublicNavbar';
@@ -263,213 +269,324 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         onNavigate={onNavigate}
       />
 
-      <main className="relative flex-1 flex items-center justify-center px-4 py-10 sm:py-14 overflow-hidden">
+      <main className="relative flex-1 flex items-center justify-center px-4 py-8 sm:py-12 overflow-hidden">
         <img
           src="/images/hero-advisor-courtyard.jpg"
           alt="University campus courtyard"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0F2A44]/85 via-[#183E63]/75 to-[#115E59]/75 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0A1F33]/88 via-[#15395B]/78 to-[#0E5650]/78 backdrop-blur-[2px]" />
 
-        <div className="relative z-10 w-full max-w-lg bg-white/95 backdrop-blur-xl rounded-3xl border border-white/40 shadow-2xl p-6 sm:p-9 space-y-6">
-          {/* Clean Header */}
-          <div className="text-center space-y-2">
-            <div className="w-16 h-16 mx-auto flex items-center justify-center">
-              <img
-                src="/images/sanket-logo.png"
-                alt="SANKETRA logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#204F78]">
-              {tab === 'login' ? 'Sign In to SANKETRA' : 'Create Your Account'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500">
-              {isMentor
-                ? 'Faculty mentors & advisors supporting student wellbeing'
-                : 'Voluntary check-ins, personal routine insights & human support'}
-            </p>
-          </div>
-
-          {/* Primary Tabs: Sign In | Registration */}
-          <div className="grid grid-cols-2 p-1 bg-[#F7F9FC] rounded-xl border border-slate-200">
-            <button
-              type="button"
-              onClick={() => {
-                setTab('login');
-                setFeedback(null);
-              }}
-              className={`py-2 rounded-lg text-sm font-semibold transition-all ${
-                tab === 'login'
-                  ? 'bg-[#204F78] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-[#204F78]'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('register');
-                setFeedback(null);
-              }}
-              className={`py-2 rounded-lg text-sm font-semibold transition-all ${
-                tab === 'register'
-                  ? 'bg-[#204F78] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-[#204F78]'
-              }`}
-            >
-              Registration
-            </button>
-          </div>
-
-          {/* Role Toggle: Student | Mentor */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveRole('student');
-                setFeedback(null);
-              }}
-              className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
-                !isMentor
-                  ? 'bg-[#E8F2FC] border-[#2879B5] text-[#204F78]'
-                  : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-              }`}
-            >
-              <GraduationCap className="w-4 h-4" />
-              {tab === 'login' ? 'Student Sign In' : 'Student Registration'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveRole('mentor');
-                setFeedback(null);
-              }}
-              className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
-                isMentor
-                  ? 'bg-[#DFF4EA] border-[#159A91] text-[#117A72]'
-                  : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-              }`}
-            >
-              <UserCheck className="w-4 h-4" />
-              {tab === 'login' ? 'Mentor Sign In' : 'Mentor Registration'}
-            </button>
-          </div>
-
-          {isMentor && tab === 'register' && (
-            <div className="px-3.5 py-2.5 rounded-xl bg-[#FEF6E6] border border-[#F5DDA9] text-xs text-[#784E00]">
-              Mentor accounts require Administrator approval before student records become visible.
-            </div>
-          )}
-
-          {feedback && (
-            <div
-              className={`p-3.5 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${
-                feedback.type === 'success'
-                  ? 'bg-[#DFF4EA] text-[#117A72] border border-[#A5DEC4]'
-                  : feedback.type === 'info'
-                  ? 'bg-[#E8F2FC] text-[#204F78] border border-[#C3DCF4]'
-                  : 'bg-[#FEF6E6] text-[#9A6300] border border-[#F5DDA9]'
-              }`}
-            >
-              {feedback.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              ) : (
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              )}
-              <span>{feedback.text}</span>
-            </div>
-          )}
-
-          {tab === 'login' ? (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  {isMentor ? 'Official Email' : 'Email Address'}
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={isMentor ? 'mentor@university.edu' : 'student@university.edu'}
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl border border-white/25 grid lg:grid-cols-12"
+        >
+          {/* Left Glass Brand & Story Panel */}
+          <div className="lg:col-span-5 bg-gradient-to-br from-[#123352]/92 via-[#19456E]/90 to-[#116962]/90 backdrop-blur-xl text-white p-7 sm:p-9 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-white/15">
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 flex items-center justify-center shrink-0">
+                  <img
+                    src="/images/sanket-logo-light.png"
+                    alt="SANKETRA logo"
+                    className="w-full h-full object-contain"
                   />
+                </span>
+                <div>
+                  <div className="font-heading text-xl font-extrabold tracking-tight leading-none">
+                    SANKETRA
+                  </div>
+                  <div className="text-[11px] text-[#DFF4EA]/90 mt-1">
+                    Beyond Prediction. Into Prevention.
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Password</label>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('forgot-password')}
-                    className="text-xs text-[#2879B5] font-semibold hover:underline"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className="relative">
-                  <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((p) => !p)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-[#204F78] p-0.5"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
+              <div className="space-y-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-[#DFF4EA]">
+                  {isMentor ? 'Faculty Mentor Portal' : 'Student Companion Portal'}
+                </span>
+                <h2 className="font-heading text-2xl sm:text-[26px] font-bold leading-snug">
+                  {isMentor
+                    ? 'Notice routine shifts early and coordinate caring support.'
+                    : 'Every student deserves a calm, judgment-free space to be heard.'}
+                </h2>
+                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                  {isMentor
+                    ? 'Review explainable student alerts, schedule advising touchpoints, and connect advisees with campus support teams in real time.'
+                    : 'Share voluntary check-ins in your preferred language, follow personal routine trends, and stay in control of privacy.'}
+                </p>
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 rounded-xl bg-[#159A91] hover:bg-[#118078] disabled:opacity-60 text-white font-semibold text-sm transition-colors"
-              >
-                {loading
-                  ? isMentor
-                    ? 'Signing in...'
-                    : 'Logging in...'
-                  : isMentor
-                  ? 'Sign In as Mentor'
-                  : 'Sign In as Student'}
-              </button>
+              <div className="space-y-2.5 pt-1">
+                {[
+                  {
+                    icon: Compass,
+                    title: 'Personal Baseline Intelligence',
+                    desc: 'Compares against your own routine—never peer rankings.',
+                  },
+                  {
+                    icon: HeartHandshake,
+                    title: 'Human-First Coordination',
+                    desc: 'Direct mentor check-ins and campus support referrals.',
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: 'Privacy & Consent Controls',
+                    desc: 'Students decide what routine and check-in context is shared.',
+                  },
+                ].map((feat) => {
+                  const FeatIcon = feat.icon;
+                  return (
+                    <div
+                      key={feat.title}
+                      className="flex items-start gap-3 p-3 rounded-2xl bg-white/10 border border-white/10"
+                    >
+                      <span className="w-8 h-8 rounded-xl bg-[#159A91]/40 text-[#DFF4EA] flex items-center justify-center shrink-0">
+                        <FeatIcon className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <div className="text-xs font-bold text-white">{feat.title}</div>
+                        <div className="text-[11px] text-white/75 mt-0.5">{feat.desc}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span>
-                  New user?{' '}
+            <div className="pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-white/75">
+              <span>Team 91 · Track 02 Prototype</span>
+              <span>ServiceNow Co-Innovation Day</span>
+            </div>
+          </div>
+
+          {/* Right Form Panel */}
+          <div className="lg:col-span-7 bg-white/95 backdrop-blur-xl p-6 sm:p-9 space-y-5 flex flex-col justify-center">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2.5 lg:hidden mb-2">
+                <img
+                  src="/images/sanket-logo.png"
+                  alt="SANKETRA logo"
+                  className="w-9 h-9 object-contain"
+                />
+                <span className="font-heading font-bold text-lg text-[#204F78]">SANKETRA</span>
+              </div>
+              <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#204F78]">
+                {tab === 'login' ? 'Sign In to SANKETRA' : 'Create Your Account'}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500">
+                {isMentor
+                  ? 'Faculty mentors & advisors supporting student wellbeing'
+                  : 'Voluntary check-ins, personal routine insights & human support'}
+              </p>
+            </div>
+
+            {/* Primary Tabs: Sign In | Registration */}
+            <div className="grid grid-cols-2 p-1 bg-[#F1F5F9] rounded-xl border border-slate-200/80">
+              {(['login', 'register'] as AuthTab[]).map((t) => {
+                const isActive = tab === t;
+                return (
                   <button
+                    key={t}
                     type="button"
                     onClick={() => {
-                      setTab('register');
+                      setTab(t);
                       setFeedback(null);
                     }}
-                    className="font-semibold text-[#159A91] hover:underline"
+                    className={`relative py-2 rounded-lg text-sm font-semibold transition-colors ${
+                      isActive ? 'text-white' : 'text-slate-600 hover:text-[#204F78]'
+                    }`}
                   >
-                    Register here
+                    {isActive && (
+                      <motion.span
+                        layoutId="auth-tab-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-[#204F78] shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {t === 'login' ? 'Sign In' : 'Registration'}
+                    </span>
                   </button>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleResendVerification()}
-                  className="hover:text-[#204F78] hover:underline"
-                >
-                  Resend email
-                </button>
+                );
+              })}
+            </div>
+
+            {/* Role Toggle: Student | Mentor */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveRole('student');
+                  setFeedback(null);
+                }}
+                className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                  !isMentor
+                    ? 'bg-[#E8F2FC] border-[#2879B5] text-[#204F78] shadow-sm'
+                    : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                }`}
+              >
+                <GraduationCap className="w-4 h-4" />
+                {tab === 'login' ? 'Student Sign In' : 'Student Registration'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveRole('mentor');
+                  setFeedback(null);
+                }}
+                className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                  isMentor
+                    ? 'bg-[#DFF4EA] border-[#159A91] text-[#117A72] shadow-sm'
+                    : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                }`}
+              >
+                <UserCheck className="w-4 h-4" />
+                {tab === 'login' ? 'Mentor Sign In' : 'Mentor Registration'}
+              </button>
+            </div>
+
+            {isMentor && tab === 'register' && (
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#FEF6E6] border border-[#F5DDA9] text-xs text-[#784E00]">
+                Mentor accounts require Administrator approval before student records become visible.
               </div>
-            </form>
-          ) : (
-            <form onSubmit={handleRegister} className="space-y-3.5">
+            )}
+
+            {feedback && (
+              <div
+                className={`p-3.5 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${
+                  feedback.type === 'success'
+                    ? 'bg-[#DFF4EA] text-[#117A72] border border-[#A5DEC4]'
+                    : feedback.type === 'info'
+                    ? 'bg-[#E8F2FC] text-[#204F78] border border-[#C3DCF4]'
+                    : 'bg-[#FEF6E6] text-[#9A6300] border border-[#F5DDA9]'
+                }`}
+              >
+                {feedback.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                )}
+                <span>{feedback.text}</span>
+              </div>
+            )}
+
+            <AnimatePresence mode="wait">
+              {tab === 'login' ? (
+                <motion.form
+                  key="login-form"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  onSubmit={handleLogin}
+                  className="space-y-4"
+                >
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      {isMentor ? 'Official Email' : 'Email Address'}
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder={isMentor ? 'mentor@university.edu' : 'student@university.edu'}
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5] transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-slate-700">Password</label>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('forgot-password')}
+                        className="text-xs text-[#2879B5] font-semibold hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5] transition-colors"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((p) => !p)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-[#204F78] p-0.5"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className={`w-full py-3 rounded-xl text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all ${
+                      isMentor
+                        ? 'bg-[#204F78] hover:bg-[#193f60]'
+                        : 'bg-[#159A91] hover:bg-[#118078]'
+                    } disabled:opacity-60`}
+                  >
+                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    <span>
+                      {loading
+                        ? isMentor
+                          ? 'Signing in...'
+                          : 'Logging in...'
+                        : isMentor
+                        ? 'Sign In as Mentor'
+                        : 'Sign In as Student'}
+                    </span>
+                    {!loading && <ArrowRight className="w-4 h-4" />}
+                  </button>
+
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>
+                      New user?{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTab('register');
+                          setFeedback(null);
+                        }}
+                        className="font-semibold text-[#159A91] hover:underline"
+                      >
+                        Register here
+                      </button>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleResendVerification()}
+                      className="hover:text-[#204F78] hover:underline"
+                    >
+                      Resend verification email
+                    </button>
+                  </div>
+                </motion.form>
+              ) : (
+                <motion.form
+                  key="register-form"
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  onSubmit={handleRegister}
+                  className="space-y-3.5"
+                >
               <div className="grid sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -665,9 +782,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   Sign in here
                 </button>
               </div>
-            </form>
-          )}
-        </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.div>
       </main>
     </div>
   );

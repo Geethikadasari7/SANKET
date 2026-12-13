@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@formspree/react": "^3.0.0",
     "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "^15.0.2",
     "lucide-react": "^0.468.0",

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { useForm, ValidationError } from '@formspree/react';
 import {
   AlertCircle,
   CheckCircle2,
+  Loader2,
   Mail,
   MessageSquareHeart,
   Send,
@@ -20,56 +22,40 @@ interface ContactPageProps {
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, onOpenLegal }) => {
+  const [formState, formspreeSubmit, resetFormspree] = useForm('mkjbrvbw');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [showSuccessBanner, setShowSuccessBanner] = useState(false);
 
   useEffect(() => {
-    if (statusMessage?.type !== 'success') return;
-    const timer = window.setTimeout(() => setStatusMessage(null), 5000);
+    if (!formState.succeeded) return;
+    setShowSuccessBanner(true);
+    setName('');
+    setEmail('');
+    setSubject('');
+    setMessage('');
+    const timer = window.setTimeout(() => {
+      setShowSuccessBanner(false);
+      resetFormspree();
+    }, 5000);
     return () => window.clearTimeout(timer);
-  }, [statusMessage]);
+  }, [formState.succeeded, resetFormspree]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatusMessage(null);
+    setValidationError(null);
 
     if (!name.trim() || !email.trim() || !subject.trim() || !message.trim()) {
-      setStatusMessage({
-        type: 'error',
-        text: 'Please complete all fields before submitting your message.',
-      });
+      setValidationError('Please complete all fields before submitting your message.');
       return;
     }
 
-    setSubmitting(true);
-    try {
-      await submitContactMessage({ name, email, subject, message });
-      setStatusMessage({
-        type: 'success',
-        text: 'Thank you for contacting us! Team 91 will reach out to you.',
-      });
-      setName('');
-      setEmail('');
-      setSubject('');
-      setMessage('');
-    } catch (err) {
-      setStatusMessage({
-        type: 'error',
-        text:
-          err instanceof Error
-            ? err.message
-            : 'Unable to send your message right now. Please try again shortly.',
-      });
-    } finally {
-      setSubmitting(false);
-    }
+    // Best-effort backup in Supabase alongside Formspree email delivery
+    void submitContactMessage({ name, email, subject, message }).catch(() => undefined);
+    await formspreeSubmit(e);
   };
 
   return (
@@ -144,6 +130,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, onOpenLega
                   <span>
                     Contact details are used solely to respond to your inquiry. Read our{' '}
                     <button
+                      type="button"
                       onClick={() => onOpenLegal('privacy')}
                       className="text-[#2879B5] underline font-semibold"
                     >
@@ -156,95 +143,123 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, onOpenLega
             </div>
           </div>
 
-          {/* Right Form Card */}
+          {/* Right Form Card (Formspree powered -> geethikaadasari@gmail.com) */}
           <form
-            onSubmit={handleSubmit}
+            onSubmit={(e) => void handleSubmit(e)}
             className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-9 space-y-5"
           >
             <div>
               <h2 className="font-heading text-xl font-bold text-[#204F78]">Send a Message</h2>
               <p className="text-xs text-slate-500 mt-1">
-                We’d love to hear from educators, students, and evaluators.
+                Messages are delivered directly to Team 91 for prompt review and follow-up.
               </p>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Full Name *
                 </label>
                 <input
+                  id="contact-name"
+                  name="name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
+                  required
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Email Address *
                 </label>
                 <input
+                  id="contact-email"
+                  name="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@university.edu"
+                  required
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                />
+                <ValidationError
+                  prefix="Email"
+                  field="email"
+                  errors={formState.errors}
+                  className="mt-1 text-xs text-amber-700"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label htmlFor="contact-subject" className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Subject *
               </label>
               <input
+                id="contact-subject"
+                name="subject"
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Pilot inquiry, mentor feedback, or general question"
+                required
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Message *
               </label>
               <textarea
+                id="contact-message"
+                name="message"
                 rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Write your message here..."
+                required
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+              />
+              <ValidationError
+                prefix="Message"
+                field="message"
+                errors={formState.errors}
+                className="mt-1 text-xs text-amber-700"
               />
             </div>
 
-            {statusMessage && (
-              <div
-                className={`p-3.5 rounded-xl text-sm flex items-start gap-2.5 ${
-                  statusMessage.type === 'success'
-                    ? 'bg-[#DFF4EA] text-[#117A72] border border-[#A5DEC4]'
-                    : 'bg-[#FEF6E6] text-[#9A6300] border border-[#F5DDA9]'
-                }`}
-              >
-                {statusMessage.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                )}
-                <span>{statusMessage.text}</span>
+            {(validationError || formState.errors) && !showSuccessBanner && (
+              <div className="p-3.5 rounded-xl text-sm flex items-start gap-2.5 bg-[#FEF6E6] text-[#9A6300] border border-[#F5DDA9]">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  {validationError ||
+                    'Please check the entered email and message details and try again.'}
+                </span>
+              </div>
+            )}
+
+            {showSuccessBanner && (
+              <div className="p-3.5 rounded-xl text-sm flex items-start gap-2.5 bg-[#DFF4EA] text-[#117A72] border border-[#A5DEC4]">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>Thank you for contacting us! Team 91 will reach out to you.</span>
               </div>
             )}
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={formState.submitting}
               className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#159A91] hover:bg-[#118078] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
             >
-              <Send className="w-4 h-4" />
-              {submitting ? 'Sending...' : 'Send Message'}
+              {formState.submitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+              {formState.submitting ? 'Sending...' : 'Send Message'}
             </button>
           </form>
         </section>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowRight,
   Bell,
   Calendar,
   CheckCircle2,
@@ -10,8 +11,6 @@ import {
   FilePlus2,
   HeartHandshake,
   LayoutDashboard,
-  LogOut,
-  Menu,
   MessageSquare,
   Radio,
   Search,
@@ -20,17 +19,18 @@ import {
   Sparkles,
   User,
   Users,
-  X,
 } from 'lucide-react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import { DashboardChrome } from '../../components/DashboardChrome';
 import { MoodBadge, StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -105,8 +105,6 @@ interface MentorDashboardProps {
 export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) => {
   const { profile, mentorRecord, signOut, refreshProfile } = useAuth();
   const [activeTab, setActiveTab] = useState<MentorTab>('overview');
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [realtimeReady, setRealtimeReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -695,245 +693,70 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     .map((w) => w[0]?.toUpperCase() || '')
     .join('');
 
+  const chartPalette = ['#204F78', '#159A91', '#2879B5', '#7C5CBF', '#059669', '#D97706'];
+
   return (
     <div className="min-h-screen bg-[#F7F9FC] flex flex-col text-slate-800">
-      {/* Top Navbar with Left 3-Line Drawer Toggle & Right Mentor Profile Icon + Logout */}
-      <header className="bg-[#163957] text-white px-4 sm:px-6 h-16 flex items-center justify-between sticky top-0 z-40 shadow-sm border-b border-white/10">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileMenu(true)}
-            aria-label="Open mentor navigation menu"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 flex items-center justify-center shrink-0">
-              <img
-                src="/images/sanket-logo-light.png"
-                alt="SANKETRA logo"
-                className="w-full h-full object-contain"
-              />
-            </span>
-            <div>
-              <div className="font-heading font-bold text-lg tracking-tight leading-none">
-                SANKETRA
-              </div>
-              <div className="text-[11px] text-[#DFF4EA]/90 mt-0.5 hidden sm:block">
-                Faculty Mentor Workspace
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5 relative">
-          <span
-            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-              realtimeReady
-                ? 'bg-[#DFF4EA] text-[#117A72] border-[#A5DEC4]'
-                : 'bg-white/10 text-white/85 border-white/20'
-            }`}
-          >
-            <Radio className="w-3.5 h-3.5" />
-            {realtimeReady ? 'Realtime Live Sync' : 'Connecting...'}
-          </span>
-
-          {/* Top-Right Mentor Profile Icon Button */}
-          <button
-            type="button"
-            onClick={() => setProfileOpen((p) => !p)}
-            aria-label="Open mentor profile details"
-            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 transition-colors"
-          >
-            <span className="w-7 h-7 rounded-full bg-[#159A91] text-white text-xs font-bold flex items-center justify-center">
-              {mentorInitials || <User className="w-3.5 h-3.5" />}
-            </span>
-            <span className="hidden sm:inline text-xs font-semibold text-white max-w-[130px] truncate">
-              {profile?.full_name || 'Mentor'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              void signOut().then(() => onGoHome());
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#159A91] hover:bg-[#118078] text-xs font-semibold text-white shadow-sm transition-colors"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Logout</span>
-          </button>
-
-          {profileOpen && (
-            <div className="absolute right-0 top-12 w-72 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-4 z-50 space-y-3">
-              <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-                <div className="w-10 h-10 rounded-full bg-[#163957] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                  {mentorInitials || <User className="w-4 h-4" />}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-heading font-bold text-sm text-[#204F78] truncate">
-                    {profile?.full_name || 'Faculty Mentor'}
-                  </div>
-                  <div className="text-xs text-slate-500 truncate">{profile?.email}</div>
-                </div>
-              </div>
-              <div className="text-xs space-y-1.5 text-slate-600">
-                <div>
-                  Designation:{' '}
-                  <strong className="text-[#204F78]">
-                    {mentorRecord?.designation || 'Faculty Mentor'}
-                  </strong>
-                </div>
-                <div>
-                  Department: <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
-                </div>
-                <div>
-                  University: <strong className="text-[#204F78]">{profile?.university || '—'}</strong>
-                </div>
-                <div>
-                  Assigned Cohort:{' '}
-                  <strong className="text-[#159A91]">
-                    {effectiveAssignments.length} Students
-                  </strong>
-                </div>
-              </div>
-              <div className="pt-1 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('profile');
-                    setProfileOpen(false);
-                  }}
-                  className="flex-1 py-2 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-[#204F78] text-xs font-semibold"
-                >
-                  View Full Mentor Profile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setProfileOpen(false)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-500 hover:text-slate-700"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </header>
-
-      {/* Left Sliding Navigation Drawer */}
-      <AnimatePresence>
-        {mobileMenu && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              onClick={() => setMobileMenu(false)}
-              className="fixed inset-0 bg-[#0F2A44]/50 backdrop-blur-[1px] z-50"
-            />
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 340, damping: 32 }}
-              className="fixed top-0 left-0 bottom-0 w-72 bg-[#163957] text-white z-50 flex flex-col shadow-2xl border-r border-white/15"
-            >
-              <div className="p-5 border-b border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-9 h-9 flex items-center justify-center shrink-0">
-                    <img
-                      src="/images/sanket-logo-light.png"
-                      alt="SANKETRA logo"
-                      className="w-full h-full object-contain"
-                    />
-                  </span>
-                  <div>
-                    <div className="font-heading font-bold text-lg leading-none">SANKETRA</div>
-                    <div className="text-[11px] text-[#DFF4EA]/90 mt-1">
-                      Faculty Mentor Workspace
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenu(false)}
-                  aria-label="Close mentor navigation menu"
-                  className="p-1.5 rounded-lg hover:bg-white/15 text-white"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        setMobileMenu(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                        active
-                          ? 'bg-[#159A91] text-white shadow-sm'
-                          : 'text-white/85 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        <Icon className="w-4 h-4" />
-                        {item.label}
-                      </span>
-                      {item.badge ? (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#DFF4EA] text-[#204F78]">
-                          {item.badge}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </nav>
-
-              <div className="p-3 border-t border-white/10">
-                <button
-                  onClick={() => {
-                    void signOut().then(() => onGoHome());
-                  }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-white/10"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Logout
-                </button>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      <DashboardChrome
+        roleLabel="Faculty Mentor Workspace"
+        headerBgClass="bg-[#163957]"
+        drawerBgClass="bg-[#163957]"
+        navItems={navItems}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        realtimeReady={realtimeReady}
+        realtimeLabel="Realtime Live Sync"
+        userName={profile?.full_name || 'Faculty Mentor'}
+        userEmail={profile?.email}
+        initials={mentorInitials}
+        profileDetails={[
+          { label: 'Designation', value: mentorRecord?.designation || 'Faculty Mentor' },
+          { label: 'Department', value: profile?.department || '—' },
+          { label: 'University', value: profile?.university || '—' },
+          {
+            label: 'Assigned Cohort',
+            value: `${effectiveAssignments.length} Students`,
+            accent: true,
+          },
+        ]}
+        editProfileLabel="Full Mentor Profile"
+        onOpenProfileTab={() => setActiveTab('profile')}
+        onLogout={() => {
+          void signOut().then(() => onGoHome());
+        }}
+      />
 
       {/* Main Content */}
       <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DFF4EA] text-[#117A72] text-[11px] font-bold uppercase tracking-wider mb-1.5">
+        {/* Vibrant Mentor Command Banner */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#163957] via-[#204F78] to-[#159A91] text-white p-6 sm:p-7 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[#DFF4EA] text-[11px] font-bold uppercase tracking-wider mb-2">
               Mentor Support Command
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#204F78]">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold">
               Welcome, {profile?.full_name || 'Mentor'}
             </h1>
-            <p className="text-sm text-slate-600 mt-0.5">
-              {mentorRecord?.designation || 'Faculty Mentor'} · {profile?.department || 'University Advising'}
+            <p className="text-sm text-white/85 mt-1">
+              {mentorRecord?.designation || 'Faculty Mentor'} ·{' '}
+              {profile?.department || 'University Advising'} · {effectiveAssignments.length} Students
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+          <div className="relative z-10 flex flex-wrap items-center gap-2.5 self-start sm:self-center">
             <button
+              type="button"
+              onClick={() => setActiveTab('students')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#F0F7FA] text-[#204F78] shadow-sm transition-all hover:-translate-y-0.5"
+            >
+              Review Cohort
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => void handleSeedJudgeDemo()}
               disabled={seedingDemo}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#204F78] hover:bg-[#193f60] disabled:opacity-60 text-white shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 disabled:opacity-60 text-white transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#DFF4EA]" />
               {seedingDemo ? 'Loading Demo...' : 'Load 8-Student Judge Demo'}
@@ -942,7 +765,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
               className={`md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
                 realtimeReady
                   ? 'bg-[#DFF4EA] text-[#117A72] border-[#A5DEC4]'
-                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                  : 'bg-white/10 text-white/85 border-white/20'
               }`}
             >
               <Radio className="w-3.5 h-3.5" />
@@ -968,7 +791,15 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
             Loading assigned students & real-time alerts...
           </div>
         ) : (
-          <>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
             {/* OVERVIEW */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
@@ -977,72 +808,93 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                     {
                       label: 'Assigned Students',
                       value: effectiveAssignments.length,
+                      sub: isPreviewStudents ? '8-student cohort' : 'Active advisees',
                       tint: 'text-[#204F78]',
+                      topBorder: 'border-t-4 border-t-[#204F78]',
                       iconBg: 'bg-[#E8F2FC] text-[#2879B5]',
                       icon: Users,
+                      tab: 'students' as MentorTab,
                     },
                     {
                       label: 'New Check-ins',
                       value: effectiveCheckIns.length,
+                      sub: 'Consented updates',
                       tint: 'text-[#159A91]',
+                      topBorder: 'border-t-4 border-t-[#159A91]',
                       iconBg: 'bg-[#DFF4EA] text-[#159A91]',
                       icon: MessageSquare,
+                      tab: 'checkins' as MentorTab,
                     },
                     {
                       label: 'Unreviewed Alerts',
                       value: unreviewedAlertsCount,
-                      tint: 'text-[#2879B5]',
-                      iconBg: 'bg-[#F0E8F8] text-[#204F78]',
+                      sub: unreviewedAlertsCount > 0 ? 'Needs human review' : 'All caught up',
+                      tint: 'text-[#6B46C1]',
+                      topBorder: 'border-t-4 border-t-[#7C5CBF]',
+                      iconBg: 'bg-[#F0E8F8] text-[#6B46C1]',
                       icon: AlertCircle,
+                      tab: 'alerts' as MentorTab,
                     },
                     {
                       label: 'Pending Requests',
                       value: pendingReqCount,
-                      tint: 'text-[#204F78]',
+                      sub: 'Support intake',
+                      tint: 'text-[#2879B5]',
+                      topBorder: 'border-t-4 border-t-[#2879B5]',
                       iconBg: 'bg-[#E8F2FC] text-[#204F78]',
                       icon: HeartHandshake,
+                      tab: 'requests' as MentorTab,
                     },
                     {
                       label: 'Appointments',
                       value: effectiveAppointments.length,
-                      tint: 'text-[#159A91]',
+                      sub: 'Upcoming meetings',
+                      tint: 'text-[#117A72]',
+                      topBorder: 'border-t-4 border-t-[#059669]',
                       iconBg: 'bg-[#DFF4EA] text-[#117A72]',
                       icon: Calendar,
+                      tab: 'appointments' as MentorTab,
                     },
                     {
                       label: 'Follow-ups Due',
                       value: followUpsDueCount,
+                      sub: 'Scheduled outreach',
                       tint: 'text-[#9A6300]',
+                      topBorder: 'border-t-4 border-t-[#D97706]',
                       iconBg: 'bg-[#FEF6E6] text-[#9A6300]',
                       icon: ClipboardCheck,
+                      tab: 'followups' as MentorTab,
                     },
                   ].map((kpi) => {
                     const Icon = kpi.icon;
                     return (
-                      <div
+                      <button
                         key={kpi.label}
-                        className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
+                        type="button"
+                        onClick={() => setActiveTab(kpi.tab)}
+                        className={`text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all ${kpi.topBorder}`}
                       >
-                        <div className="flex items-center justify-between">
-                          <div className="text-xs text-slate-500 font-medium">{kpi.label}</div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-xs text-slate-500 font-semibold">{kpi.label}</div>
                           <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center ${kpi.iconBg}`}
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${kpi.iconBg}`}
                           >
                             <Icon className="w-3.5 h-3.5" />
                           </div>
                         </div>
-                        <div className={`mt-2.5 font-heading text-2xl font-bold ${kpi.tint}`}>
+                        <div className={`mt-2 font-heading text-2xl font-bold ${kpi.tint}`}>
                           {kpi.value}
                         </div>
-                      </div>
+                        <div className="mt-0.5 text-[11px] text-slate-500 truncate">{kpi.sub}</div>
+                      </button>
                     );
                   })}
                 </div>
 
-                {/* Cohort Case Summary Chart & Quick Mentor Workflow */}
+                {/* Cohort Case Summary Chart & Priority Student Spotlight */}
                 <div className="grid lg:grid-cols-12 gap-6">
-                  <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
+                  <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h2 className="font-heading font-bold text-lg text-[#204F78]">
                           Cohort Support Overview
@@ -1051,8 +903,11 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                           Live count of assigned students, check-ins, alerts, referrals, and follow-ups
                         </p>
                       </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#E8F2FC] text-[#204F78] text-[11px] font-semibold">
+                        Explainable Workflow
+                      </span>
                     </div>
-                    <div className="h-56 w-full">
+                    <div className="h-60 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                           data={[
@@ -1068,45 +923,97 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                           <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                           <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                           <Tooltip />
-                          <Bar dataKey="count" name="Records" fill="#159A91" radius={[8, 8, 0, 0]} />
+                          <Bar dataKey="count" name="Records" radius={[8, 8, 0, 0]}>
+                            {chartPalette.map((color, idx) => (
+                              <Cell key={idx} fill={color} />
+                            ))}
+                          </Bar>
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
 
+                  {/* Priority Student Spotlight + Quick Actions */}
                   <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
-                    <div>
-                      <h2 className="font-heading font-bold text-lg text-[#204F78]">
-                        Mentor Quick Actions
-                      </h2>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Jump straight to student reviews, campus office referrals, or follow-up scheduling.
-                      </p>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h2 className="font-heading font-bold text-lg text-[#204F78]">
+                          Priority Check-In Queue
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('students')}
+                          className="text-xs font-semibold text-[#159A91] hover:underline"
+                        >
+                          All Students →
+                        </button>
+                      </div>
+                      <div className="space-y-2">
+                        {effectiveAlerts.slice(0, 3).map((al) => {
+                          const meta = getStudentMeta(al.student_id);
+                          const initials = meta.name
+                            .split(/\s+/)
+                            .slice(0, 2)
+                            .map((w) => w[0]?.toUpperCase() || '')
+                            .join('');
+                          return (
+                            <button
+                              key={al.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedStudentId(al.student_id);
+                                setActiveTab('students');
+                              }}
+                              className="w-full p-2.5 rounded-xl bg-[#F7F9FC] hover:bg-[#E8F2FC]/70 border border-slate-200/90 flex items-center justify-between gap-2.5 text-left transition-colors"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="w-8 h-8 rounded-full bg-[#204F78] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                  {initials}
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-bold text-[#204F78] truncate">
+                                    {meta.name}
+                                  </div>
+                                  <div className="text-[11px] text-slate-500 truncate">
+                                    {al.trigger_type}
+                                  </div>
+                                </div>
+                              </div>
+                              <StatusBadge status={al.status} />
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5">
+
+                    <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
                       <button
-                        onClick={() => setActiveTab('students')}
-                        className="p-3 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-left text-xs font-semibold text-[#204F78]"
-                      >
-                        Review Students →
-                      </button>
-                      <button
+                        type="button"
                         onClick={() => setActiveTab('alerts')}
-                        className="p-3 rounded-xl bg-[#F0E8F8] hover:bg-[#e5d8f3] text-left text-xs font-semibold text-[#204F78]"
+                        className="p-2.5 rounded-xl bg-[#F0E8F8] hover:bg-[#e5d8f3] text-left text-xs font-semibold text-[#204F78] transition-colors"
                       >
                         Inspect Alerts →
                       </button>
                       <button
+                        type="button"
                         onClick={() => setActiveTab('referrals')}
-                        className="p-3 rounded-xl bg-[#DFF4EA] hover:bg-[#ccebdd] text-left text-xs font-semibold text-[#117A72]"
+                        className="p-2.5 rounded-xl bg-[#DFF4EA] hover:bg-[#ccebdd] text-left text-xs font-semibold text-[#117A72] transition-colors"
                       >
                         Create Referral →
                       </button>
                       <button
+                        type="button"
                         onClick={() => setActiveTab('appointments')}
-                        className="p-3 rounded-xl bg-[#F7F9FC] hover:bg-slate-100 border border-slate-200 text-left text-xs font-semibold text-[#204F78]"
+                        className="p-2.5 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-left text-xs font-semibold text-[#204F78] transition-colors"
                       >
                         Schedule Meeting →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('followups')}
+                        className="p-2.5 rounded-xl bg-[#FEF6E6] hover:bg-[#fdefd1] text-left text-xs font-semibold text-[#9A6300] transition-colors"
+                      >
+                        Log Follow-up →
                       </button>
                     </div>
                   </div>
@@ -1119,6 +1026,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                         Latest Explainable Alerts
                       </h2>
                       <button
+                        type="button"
                         onClick={() => setActiveTab('alerts')}
                         className="text-xs font-semibold text-[#2879B5] hover:underline"
                       >
@@ -1130,7 +1038,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                       return (
                         <div
                           key={al.id}
-                          className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 space-y-1.5"
+                          className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 border-l-4 border-l-[#2879B5] space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-semibold text-sm text-[#204F78]">
@@ -1150,6 +1058,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                         Recent Student Check-ins (Consented)
                       </h2>
                       <button
+                        type="button"
                         onClick={() => setActiveTab('checkins')}
                         className="text-xs font-semibold text-[#2879B5] hover:underline"
                       >
@@ -1161,7 +1070,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                       return (
                         <div
                           key={ci.id}
-                          className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 space-y-1"
+                          className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 border-l-4 border-l-[#159A91] space-y-1"
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-semibold text-sm text-[#204F78]">
@@ -2045,7 +1954,8 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                 </form>
               </div>
             )}
-          </>
+            </motion.div>
+          </AnimatePresence>
         )}
       </main>
     </div>
