@@ -98,16 +98,16 @@ const AppRouter: React.FC = () => {
   }
 
   if (route === 'dashboard' && user) {
-    // Wait briefly only if a mentor's authoritative approval status hasn't arrived yet; open students straight away
+    // Wait cleanly with role-specific status ('Logging in...' / 'Signing in...') until profile loads
     const metaRole = (user.user_metadata?.requested_role as string | undefined) || '';
     if (!profile) {
       if (loading || profileLoading) {
-        if (metaRole === 'student') {
-          return <StudentDashboard onGoHome={() => handleNavigate('home')} />;
-        }
         return (
-          <div className="min-h-screen bg-[#F7F9FC] flex items-center justify-center text-sm text-[#204F78] font-medium">
-            {metaRole === 'mentor' ? 'Signing in...' : 'Logging in...'}
+          <div className="min-h-screen bg-[#F7F9FC] flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-6 py-4 flex items-center gap-3 text-sm text-[#204F78] font-semibold">
+              <span className="w-4 h-4 rounded-full border-2 border-[#159A91] border-t-transparent animate-spin" />
+              {metaRole === 'mentor' ? 'Signing in...' : 'Logging in...'}
+            </div>
           </div>
         );
       }

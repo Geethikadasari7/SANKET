@@ -251,12 +251,14 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     const seenIds = new Set(assignments.map((a) => a.student_id));
     return [...DEMO_MENTOR_ASSIGNMENTS.filter((d) => !seenIds.has(d.student_id)), ...assignments];
   }, [assignments]);
-  const effectiveCheckIns = checkIns.length > 0 ? checkIns : DEMO_MENTOR_CHECKINS;
+  const effectiveCheckIns = useMemo(() => {
+    if (checkIns.length >= 3) return checkIns;
+    return [...checkIns, ...DEMO_MENTOR_CHECKINS];
+  }, [checkIns]);
   const effectiveAlerts = useMemo(() => {
-    // Exclude older fallback synthetic rows tied to a single signed-in test student and rename any 'Prototype Alert' to 'Alert'
     const genuineLive = alerts.filter(
       (al) =>
-        !/^Prototype Alert/i.test(al.headline) &&
+        !/^(Prototype\s+)?Alert\s*[–-]\s*Geethika/i.test(al.headline) &&
         !/Synthetic Demo Alert/i.test(al.what_changed)
     );
     const raw = genuineLive.length > 0 ? [...genuineLive, ...demoAlerts] : demoAlerts;
@@ -276,9 +278,15 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     }
     return normalized;
   }, [alerts, demoAlerts]);
-  const effectiveRequests = requests.length > 0 ? requests : demoRequests;
+  const effectiveRequests = useMemo(() => {
+    if (requests.length >= 2) return requests;
+    return [...requests, ...demoRequests];
+  }, [requests, demoRequests]);
   const effectiveReferrals = useMemo(() => {
-    const raw = referrals.length > 0 ? referrals : demoReferrals;
+    const genuineLive = referrals.filter(
+      (r) => !/^Demo Referral:/i.test(r.reason) && !/Synthetic prototype/i.test(r.summary || '')
+    );
+    const raw = genuineLive.length >= 2 ? genuineLive : [...genuineLive, ...demoReferrals];
     const seen = new Set<string>();
     return raw
       .map((r) => ({ ...r, reason: r.reason.replace(/^Demo Referral:\s*/i, '') }))
@@ -290,7 +298,10 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
       });
   }, [referrals, demoReferrals]);
   const effectiveFollowUps = useMemo(() => {
-    const raw = followUps.length > 0 ? followUps : demoFollowUps;
+    const genuineLive = followUps.filter(
+      (f) => !/Synthetic demo/i.test(f.notes || '')
+    );
+    const raw = genuineLive.length >= 2 ? genuineLive : [...genuineLive, ...demoFollowUps];
     const seen = new Set<string>();
     return raw.filter((f) => {
       const key = `${f.student_id}::${f.action_required}`;
@@ -300,7 +311,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     });
   }, [followUps, demoFollowUps]);
   const effectiveAppointments = useMemo(() => {
-    const raw = appointments.length > 0 ? appointments : demoAppointments;
+    const raw = appointments.length >= 2 ? appointments : [...appointments, ...demoAppointments];
     const seen = new Set<string>();
     return raw.filter((a) => {
       const key = `${a.student_id}::${a.scheduled_date}::${a.scheduled_time}`;
@@ -310,7 +321,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     });
   }, [appointments, demoAppointments]);
   const effectiveNotifications = useMemo(() => {
-    const raw = notifications.length > 0 ? notifications : demoNotifications;
+    const raw = notifications.length >= 2 ? notifications : [...notifications, ...demoNotifications];
     const seen = new Set<string>();
     return raw.filter((n) => {
       const key = `${n.title}::${n.message}`;
