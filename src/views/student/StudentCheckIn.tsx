@@ -15,7 +15,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { SUPPORT_SERVICES } from '../../data/seedData';
 import {
   ContactPreference,
@@ -23,7 +23,7 @@ import {
   SupportConcern,
   SupportDepartment,
   SupportRequest,
-} from '../../types/saathi';
+} from '../../types/sanketra';
 
 const MOODS: Array<{
   value: MoodOption;
@@ -72,7 +72,7 @@ export const StudentCheckIn: React.FC<{ initialTab?: 'checkin' | 'request' | 'se
     submitSupportRequest,
     setStudentNav,
     setActiveRole,
-  } = useSaathi();
+  } = useSanketra();
 
   const [tab, setTab] = useState<'checkin' | 'request' | 'services'>(initialTab);
   const [mood, setMood] = useState<MoodOption | null>(null);

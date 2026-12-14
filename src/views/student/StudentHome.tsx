@@ -8,11 +8,11 @@ import {
   TrendingDown,
   User,
 } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { MoodBadge, StatusBadge } from '../../components/StatusBadge';
 
 export const StudentHome: React.FC = () => {
-  const { state, activeStudent, setStudentNav } = useSaathi();
+  const { state, activeStudent, setStudentNav } = useSanketra();
 
   const completedSteps = activeStudent.journeySteps.filter((s) => s.done).length;
   const latestCheckIn = state.checkIns.find((c) => c.studentId === activeStudent.id);

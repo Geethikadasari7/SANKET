@@ -11,11 +11,11 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
-import { useSaathi } from '../context/SaathiContext';
+import { useSanketra } from '../context/SanketraContext';
 import { Navbar } from '../components/Navbar';
 
 export const LandingHero: React.FC = () => {
-  const { state, setScreenMode } = useSaathi();
+  const { state, setScreenMode } = useSanketra();
   const unreadAlerts = state.mentorNotifications.filter((n) => !n.reviewed).length;
 
   return (

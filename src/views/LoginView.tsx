@@ -5,11 +5,11 @@ import {
   Lock,
   UserCheck,
 } from 'lucide-react';
-import { useSaathi } from '../context/SaathiContext';
+import { useSanketra } from '../context/SanketraContext';
 import { Navbar } from '../components/Navbar';
 
 export const LoginView: React.FC<{ role: 'student' | 'mentor' }> = ({ role }) => {
-  const { state, loginAsStudent, loginAsMentor } = useSaathi();
+  const { state, loginAsStudent, loginAsMentor } = useSanketra();
 
   const [selectedStudentId, setSelectedStudentId] = useState(
     state.activeStudentId || 'STU2026-001'

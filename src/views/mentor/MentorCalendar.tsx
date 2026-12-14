@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Calendar, CheckCircle2, Plus } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { StatusBadge } from '../../components/StatusBadge';
 
 export const MentorCalendar: React.FC = () => {
-  const { state, saveFollowUp, toggleFollowUpComplete, rescheduleFollowUp } = useSaathi();
+  const { state, saveFollowUp, toggleFollowUpComplete, rescheduleFollowUp } = useSanketra();
 
   const [studentId, setStudentId] = useState(state.selectedMentorStudentId || 'STU2026-001');
   const [dueDate, setDueDate] = useState('2026-12-19');

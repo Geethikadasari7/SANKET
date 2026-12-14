@@ -15,8 +15,8 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useSaathi } from '../context/SaathiContext';
-import { MentorNavTab, StudentNavTab } from '../types/saathi';
+import { useSanketra } from '../context/SanketraContext';
+import { MentorNavTab, StudentNavTab } from '../types/sanketra';
 import { Navbar } from './Navbar';
 
 const STUDENT_NAV: Array<{
@@ -55,7 +55,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     setActiveRole,
     setSelectedMentorStudentId,
     resetDemoData,
-  } = useSaathi();
+  } = useSanketra();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [demoGuideOpen, setDemoGuideOpen] = useState(false);

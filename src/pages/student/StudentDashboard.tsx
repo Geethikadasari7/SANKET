@@ -60,7 +60,7 @@ import {
   createStudentCheckIn,
   fetchStudentBundle,
   updateConsentRecord,
-} from '../../services/saathiApi';
+} from '../../services/sanketraApi';
 import {
   AppointmentRow,
   AssignmentRow,

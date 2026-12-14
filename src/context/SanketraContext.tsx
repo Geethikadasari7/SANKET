@@ -13,13 +13,13 @@ import {
   MoodOption,
   PrototypeRuleConfig,
   RoleView,
-  SaathiState,
+  SanketraState,
   StudentNavTab,
   StudentRecord,
   SupportConcern,
   SupportDepartment,
   SupportRequest,
-} from '../types/saathi';
+} from '../types/sanketra';
 import {
   createInitialJourneySteps,
   createSeedData,
@@ -27,10 +27,10 @@ import {
 } from '../data/seedData';
 import { evaluateStudentSignals } from '../engine/rulesEngine';
 
-const STORAGE_KEY = 'saathi_demo_state_v1';
+const STORAGE_KEY = 'sanketra_demo_state_v1';
 
-interface SaathiContextValue {
-  state: SaathiState;
+interface SanketraContextValue {
+  state: SanketraState;
   activeStudent: StudentRecord;
   selectedMentorStudent: StudentRecord;
   toastMessage: string | null;
@@ -98,7 +98,7 @@ interface SaathiContextValue {
   resetDemoData: () => void;
 }
 
-const SaathiContext = createContext<SaathiContextValue | null>(null);
+const SanketraContext = createContext<SanketraContextValue | null>(null);
 
 function nowLabel(): string {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -129,12 +129,12 @@ function concernToDepartment(concerns: SupportConcern[]): SupportDepartment {
   return 'Academic Support';
 }
 
-export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<SaathiState>(() => {
+export const SanketraProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [state, setState] = useState<SanketraState>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as SaathiState;
+        const parsed = JSON.parse(saved) as SanketraState;
         if (parsed && Array.isArray(parsed.students) && parsed.students.length >= 8) {
           const mode = parsed.screenMode ?? 'hero';
           return {
@@ -230,7 +230,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setState((prev) => ({ ...prev, selectedNotificationId: id }));
   };
 
-  const submitCheckIn: SaathiContextValue['submitCheckIn'] = ({
+  const submitCheckIn: SanketraContextValue['submitCheckIn'] = ({
     mood,
     concerns,
     note,
@@ -380,7 +380,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return { confirmationId: confirmationCode, mentorNotified };
   };
 
-  const submitSupportRequest: SaathiContextValue['submitSupportRequest'] = ({
+  const submitSupportRequest: SanketraContextValue['submitSupportRequest'] = ({
     category,
     description,
     preferredMethod,
@@ -480,7 +480,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return req;
   };
 
-  const updateConsent: SaathiContextValue['updateConsent'] = (key, value) => {
+  const updateConsent: SanketraContextValue['updateConsent'] = (key, value) => {
     setState((prev) => ({
       ...prev,
       students: prev.students.map((s) =>
@@ -537,7 +537,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Notification marked as reviewed.');
   };
 
-  const recordMentorInteraction: SaathiContextValue['recordMentorInteraction'] = ({
+  const recordMentorInteraction: SanketraContextValue['recordMentorInteraction'] = ({
     studentId,
     summary,
     outcome,
@@ -610,7 +610,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Mentor interaction recorded and student timeline updated.');
   };
 
-  const createDepartmentReferral: SaathiContextValue['createDepartmentReferral'] = ({
+  const createDepartmentReferral: SanketraContextValue['createDepartmentReferral'] = ({
     studentId,
     department,
     reason,
@@ -727,7 +727,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Department acknowledgement recorded.');
   };
 
-  const scheduleAppointment: SaathiContextValue['scheduleAppointment'] = ({
+  const scheduleAppointment: SanketraContextValue['scheduleAppointment'] = ({
     referralId,
     date,
     time,
@@ -794,7 +794,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast(`Appointment ${appointmentStatus.toLowerCase()} for ${date} at ${time}.`);
   };
 
-  const saveFollowUp: SaathiContextValue['saveFollowUp'] = ({
+  const saveFollowUp: SanketraContextValue['saveFollowUp'] = ({
     studentId,
     dueDate,
     actionRequired,
@@ -934,7 +934,7 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   return (
-    <SaathiContext.Provider
+    <SanketraContext.Provider
       value={{
         state,
         activeStudent,
@@ -970,12 +970,12 @@ export const SaathiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }}
     >
       {children}
-    </SaathiContext.Provider>
+    </SanketraContext.Provider>
   );
 };
 
-export function useSaathi() {
-  const ctx = useContext(SaathiContext);
-  if (!ctx) throw new Error('useSaathi must be used inside SaathiProvider');
+export function useSanketra() {
+  const ctx = useContext(SanketraContext);
+  if (!ctx) throw new Error('useSanketra must be used inside SanketraProvider');
   return ctx;
 }

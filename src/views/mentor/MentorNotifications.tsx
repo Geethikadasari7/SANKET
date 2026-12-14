@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, Calendar, CheckCircle2, MessageSquare, Shield, User } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 
 export const MentorNotifications: React.FC = () => {
   const {
@@ -10,7 +10,7 @@ export const MentorNotifications: React.FC = () => {
     setMentorNav,
     markNotificationReviewed,
     recordMentorInteraction,
-  } = useSaathi();
+  } = useSanketra();
 
   const [quickContactOpen, setQuickContactOpen] = useState(false);
   const [quickMsg, setQuickMsg] = useState('');

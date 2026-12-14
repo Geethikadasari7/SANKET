@@ -15,7 +15,7 @@ import {
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import { fetchAdminOverview, logAudit } from '../../services/saathiApi';
+import { fetchAdminOverview, logAudit } from '../../services/sanketraApi';
 import {
   AssignmentRow,
   AuditLogRow,

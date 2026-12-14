@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, HelpCircle, Send } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
-import { SupportDepartment, SupportRequest } from '../../types/saathi';
+import { useSanketra } from '../../context/SanketraContext';
+import { SupportDepartment, SupportRequest } from '../../types/sanketra';
 import { StatusBadge } from '../../components/StatusBadge';
 
 const CATEGORIES: SupportDepartment[] = [
@@ -33,7 +33,7 @@ export const StudentSupportRequest: React.FC = () => {
     submitSupportRequest,
     setStudentNav,
     setActiveRole,
-  } = useSaathi();
+  } = useSanketra();
 
   const [category, setCategory] = useState<SupportDepartment>(
     preselectedSupportCategory ?? 'Academic Support'

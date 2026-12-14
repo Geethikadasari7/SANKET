@@ -1,10 +1,10 @@
 import React from 'react';
 import { Bell, Calendar, CheckCircle2, CircleDot, Clock, HeartHandshake } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { StatusBadge } from '../../components/StatusBadge';
 
 export const StudentJourney: React.FC = () => {
-  const { state, activeStudent, markStudentNotificationRead, setStudentNav } = useSaathi();
+  const { state, activeStudent, markStudentNotificationRead, setStudentNav } = useSanketra();
 
   const myReferrals = state.referrals.filter((r) => r.studentId === activeStudent.id);
   const myNotifs = state.studentNotifications.filter((n) => n.studentId === activeStudent.id);

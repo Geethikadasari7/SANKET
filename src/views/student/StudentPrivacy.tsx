@@ -1,7 +1,7 @@
 import React from 'react';
 import { Eye, Lock, ShieldCheck } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
-import { ConsentSettings } from '../../types/saathi';
+import { useSanketra } from '../../context/SanketraContext';
+import { ConsentSettings } from '../../types/sanketra';
 
 const CONSENT_ITEMS: Array<{
   key: keyof ConsentSettings;
@@ -47,7 +47,7 @@ const CONSENT_ITEMS: Array<{
 ];
 
 export const StudentPrivacy: React.FC = () => {
-  const { activeStudent, updateConsent } = useSaathi();
+  const { activeStudent, updateConsent } = useSanketra();
 
   const withdrawAll = () => {
     (Object.keys(activeStudent.consent) as Array<keyof ConsentSettings>).forEach((k) => {

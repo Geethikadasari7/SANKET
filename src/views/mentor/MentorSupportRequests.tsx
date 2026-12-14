@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowRight, Inbox } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { StatusBadge } from '../../components/StatusBadge';
 
 export const MentorSupportRequests: React.FC = () => {
-  const { state, setSelectedMentorStudentId, setMentorNav } = useSaathi();
+  const { state, setSelectedMentorStudentId, setMentorNav } = useSanketra();
   const [filterCat, setFilterCat] = useState<string>('ALL');
 
   const items = state.supportRequests.filter(

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Calendar, CheckCircle2, Plus, Send } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { DEPARTMENT_DEFAULT_CONTACTS } from '../../data/seedData';
-import { SupportDepartment } from '../../types/saathi';
+import { SupportDepartment } from '../../types/sanketra';
 import { StatusBadge } from '../../components/StatusBadge';
 
 export const MentorReferrals: React.FC = () => {
@@ -14,7 +14,7 @@ export const MentorReferrals: React.FC = () => {
     saveFollowUp,
     toggleFollowUpComplete,
     rescheduleFollowUp,
-  } = useSaathi();
+  } = useSanketra();
 
   const [tab, setTab] = useState<'referrals' | 'followups'>('referrals');
   const [studentId, setStudentId] = useState(state.selectedMentorStudentId || 'STU2026-001');

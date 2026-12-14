@@ -14,7 +14,7 @@ import { PublicNavbar, PublicRoute } from '../components/PublicNavbar';
 import { ServiceNowWordmark } from '../components/ServiceNowMark';
 import { SiteFooter } from '../components/SiteFooter';
 import { SupabaseSetupBanner } from '../components/SupabaseSetupBanner';
-import { submitContactMessage } from '../services/saathiApi';
+import { submitContactMessage } from '../services/sanketraApi';
 
 interface ContactPageProps {
   onNavigate: (route: PublicRoute, sectionId?: string) => void;

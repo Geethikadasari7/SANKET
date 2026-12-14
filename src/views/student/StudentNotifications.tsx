@@ -1,9 +1,9 @@
 import React from 'react';
 import { Bell, Calendar, CheckCircle2, FileHeart, Send, UserCheck } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 
 export const StudentNotifications: React.FC = () => {
-  const { state, activeStudent, markStudentNotificationRead, setStudentNav } = useSaathi();
+  const { state, activeStudent, markStudentNotificationRead, setStudentNav } = useSanketra();
   const list = state.studentNotifications.filter((n) => n.studentId === activeStudent.id);
 
   const iconFor = (type: string) => {

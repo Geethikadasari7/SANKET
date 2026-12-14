@@ -9,8 +9,8 @@ import {
   YAxis,
 } from 'recharts';
 import { BarChart3, Lock, ShieldCheck } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
-import { SupportDepartment } from '../../types/saathi';
+import { useSanketra } from '../../context/SanketraContext';
+import { SupportDepartment } from '../../types/sanketra';
 
 const CATEGORIES: SupportDepartment[] = [
   'Academic Support',
@@ -20,7 +20,7 @@ const CATEGORIES: SupportDepartment[] = [
 ];
 
 export const MentorInsights: React.FC = () => {
-  const { state } = useSaathi();
+  const { state } = useSanketra();
 
   const consentedStudentIds = new Set(
     state.students.filter((s) => s.consent.aggregatedInsights).map((s) => s.id)

@@ -1,6 +1,8 @@
 # SANKETRA — Beyond Prediction. Into Prevention.
 
-Student Wellbeing Early Intervention Companion built by **Team 91** for ServiceNow Co-Innovation Day 2026 (Track 02 – Early Warning System).
+**Live App:** [https://sanketra-two.vercel.app/](https://sanketra-two.vercel.app/)
+
+SANKETRA is a privacy-first Student Wellbeing Early Intervention Companion built by **Team 91** for ServiceNow Co-Innovation Day 2026 (Track 02 – Early Warning System). It helps universities notice personal engagement shifts early, support students through voluntary Silent Signal check-ins and direct support requests, and coordinate real-time mentor follow-ups and campus referrals without clinical labels or invasive monitoring.
 
 ## Architecture & Tech Stack
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts, Lucide Icons
@@ -20,7 +22,7 @@ Student Wellbeing Early Intervention Companion built by **Team 91** for ServiceN
 
 ### Step A: Install dependencies
 ```bash
-cd saathi-app
+cd sanketra-app
 npm install
 ```
 
@@ -29,7 +31,7 @@ npm install
 2. Open **Project Settings → Data API / API Keys** and copy:
    - `Project URL` (`VITE_SUPABASE_URL`)
    - `anon public key` (`VITE_SUPABASE_ANON_KEY`)
-3. Copy `.env.example` to `.env.local` inside `saathi-app/`:
+3. Copy `.env.example` to `.env.local` inside `sanketra-app/`:
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
@@ -65,7 +67,7 @@ npm run dev
 ---
 
 ## 2. Vercel Deployment
-1. Push `saathi-app/` to GitHub or import directly in Vercel (root directory: `saathi-app`).
+1. Push `sanketra-app/` (or the `SANKETRA` repository root) to GitHub and import directly in Vercel.
 2. Add environment variables in Vercel Project Settings:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`

@@ -8,7 +8,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
-import { useSaathi } from '../context/SaathiContext';
+import { useSanketra } from '../context/SanketraContext';
 import { Navbar } from '../components/Navbar';
 
 const TEAM_MEMBERS = [
@@ -21,7 +21,7 @@ const TEAM_MEMBERS = [
 ];
 
 export const AboutUsView: React.FC = () => {
-  const { state, setScreenMode } = useSaathi();
+  const { state, setScreenMode } = useSanketra();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#263431]">

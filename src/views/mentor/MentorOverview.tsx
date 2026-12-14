@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   SlidersHorizontal,
 } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { StatusBadge } from '../../components/StatusBadge';
 
 export const MentorOverview: React.FC = () => {
@@ -16,7 +16,7 @@ export const MentorOverview: React.FC = () => {
     setSelectedNotificationId,
     markNotificationReviewed,
     updateRuleConfig,
-  } = useSaathi();
+  } = useSanketra();
 
   const [showRules, setShowRules] = useState(false);
 

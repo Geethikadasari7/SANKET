@@ -1,10 +1,10 @@
 import {
   ConsentSettings,
   JourneyStepState,
-  SaathiState,
+  SanketraState,
   StudentRecord,
   SupportDepartment,
-} from '../types/saathi';
+} from '../types/sanketra';
 import { DEFAULT_RULE_CONFIG } from '../engine/rulesEngine';
 
 export const DEFAULT_CONSENT: ConsentSettings = {
@@ -91,7 +91,7 @@ export const DEPARTMENT_DEFAULT_CONTACTS: Record<SupportDepartment, string> = {
   'Student Welfare': 'Suresh Kulkarni (Student Welfare)',
 };
 
-export function createSeedData(): SaathiState {
+export function createSeedData(): SanketraState {
   const students: StudentRecord[] = [
     {
       id: 'STU2026-001',

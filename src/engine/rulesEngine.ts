@@ -1,4 +1,4 @@
-import { PrototypeRuleConfig, StudentRecord } from '../types/saathi';
+import { PrototypeRuleConfig, StudentRecord } from '../types/sanketra';
 
 export const DEFAULT_RULE_CONFIG: PrototypeRuleConfig = {
   attendanceDropThresholdPct: 15,

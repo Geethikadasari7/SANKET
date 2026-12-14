@@ -19,10 +19,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { DEPARTMENT_DEFAULT_CONTACTS } from '../../data/seedData';
 import { evaluateStudentSignals } from '../../engine/rulesEngine';
-import { ContactOutcome, SupportDepartment } from '../../types/saathi';
+import { ContactOutcome, SupportDepartment } from '../../types/sanketra';
 import { MoodBadge, StatusBadge } from '../../components/StatusBadge';
 
 export const MentorStudents: React.FC = () => {
@@ -37,7 +37,7 @@ export const MentorStudents: React.FC = () => {
     scheduleAppointment,
     saveFollowUp,
     toggleFollowUpComplete,
-  } = useSaathi();
+  } = useSanketra();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');

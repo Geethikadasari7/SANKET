@@ -220,7 +220,7 @@ export interface PrototypeRuleConfig {
   alwaysRouteDirectSupportRequest: boolean;
 }
 
-export interface SaathiState {
+export interface SanketraState {
   screenMode: AppScreenMode;
   loggedIn: boolean;
   activeRole: RoleView;

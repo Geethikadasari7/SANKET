@@ -9,7 +9,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { useSaathi } from '../context/SaathiContext';
+import { useSanketra } from '../context/SanketraContext';
 
 interface NavbarProps {
   showMobileMenuButton?: boolean;
@@ -34,7 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMentorNav,
     logoutToHero,
     resetDemoData,
-  } = useSaathi();
+  } = useSanketra();
 
   const isLoggedIn = state.loggedIn;
   const isStudent = state.activeRole === 'student';

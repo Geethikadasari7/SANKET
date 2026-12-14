@@ -12,11 +12,11 @@ import {
   YAxis,
 } from 'recharts';
 import { Info, Shield } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { MoodBadge } from '../../components/StatusBadge';
 
 export const StudentWellbeing: React.FC = () => {
-  const { state, activeStudent } = useSaathi();
+  const { state, activeStudent } = useSanketra();
   const checkIns = state.checkIns.filter((c) => c.studentId === activeStudent.id);
 
   return (

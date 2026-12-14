@@ -58,7 +58,7 @@ import {
   scheduleAppointmentAndNotify,
   updateAlertWorkflow,
   updateFollowUpStatus,
-} from '../../services/saathiApi';
+} from '../../services/sanketraApi';
 import {
   AlertRow,
   AppointmentRow,

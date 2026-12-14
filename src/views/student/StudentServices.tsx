@@ -7,9 +7,9 @@ import {
   Info,
   Users,
 } from 'lucide-react';
-import { useSaathi } from '../../context/SaathiContext';
+import { useSanketra } from '../../context/SanketraContext';
 import { SUPPORT_SERVICES } from '../../data/seedData';
-import { SupportDepartment } from '../../types/saathi';
+import { SupportDepartment } from '../../types/sanketra';
 
 const SERVICE_ICONS: Record<SupportDepartment, React.ComponentType<{ className?: string }>> = {
   'Academic Support': BookOpen,
@@ -19,7 +19,7 @@ const SERVICE_ICONS: Record<SupportDepartment, React.ComponentType<{ className?:
 };
 
 export const StudentServices: React.FC = () => {
-  const { setPreselectedSupportCategory, setStudentNav } = useSaathi();
+  const { setPreselectedSupportCategory, setStudentNav } = useSanketra();
 
   const handleRequestService = (dept: SupportDepartment) => {
     setPreselectedSupportCategory(dept);
