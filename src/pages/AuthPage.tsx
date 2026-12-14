@@ -283,32 +283,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl border border-[#204F78]/15 grid lg:grid-cols-12"
         >
-          {/* Left Glass Brand & Story Panel */}
-          <div className="lg:col-span-5 bg-[#123352] bg-gradient-to-br from-[#123352]/95 via-[#19456E]/95 to-[#116962]/95 backdrop-blur-xl text-white p-7 sm:p-9 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-white/15">
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <span className="w-11 h-11 flex items-center justify-center shrink-0">
-                  <img
-                    src="/images/sanket-logo-light.png"
-                    alt="SANKETRA logo"
-                    className="w-full h-full object-contain"
-                  />
-                </span>
-                <div>
-                  <div className="font-heading text-xl font-extrabold tracking-tight leading-none">
-                    SANKETRA
-                  </div>
-                  <div className="text-[11px] text-[#DFF4EA]/90 mt-1">
-                    Beyond Prediction. Into Prevention.
-                  </div>
-                </div>
-              </div>
-
+          {/* Left Brand & Story Panel */}
+          <div className="lg:col-span-5 bg-[#123352] bg-gradient-to-br from-[#123352]/95 via-[#19456E]/95 to-[#116962]/95 backdrop-blur-xl text-white p-6 sm:p-7 flex flex-col justify-between gap-5 border-b lg:border-b-0 lg:border-r border-white/15">
+            <div className="space-y-4">
               <div className="space-y-2.5">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-[#DFF4EA]">
                   {isMentor ? 'Faculty Mentor Portal' : 'Student Companion Portal'}
                 </span>
-                <h2 className="font-heading text-2xl sm:text-[26px] font-bold leading-snug">
+                <h2 className="font-heading text-2xl sm:text-[25px] font-bold leading-snug">
                   {isMentor
                     ? 'Notice routine shifts early and coordinate caring support.'
                     : 'Every student deserves a calm, judgment-free space to be heard.'}
@@ -357,25 +339,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-white/75">
+            <div className="pt-3.5 border-t border-white/15 flex items-center justify-between text-[11px] text-white/75">
               <span>Team 91 · Track 02 Prototype</span>
               <span>ServiceNow Co-Innovation Day</span>
             </div>
           </div>
 
           {/* Right Form Panel */}
-          <div className="lg:col-span-7 bg-white/95 backdrop-blur-xl p-6 sm:p-9 space-y-5 flex flex-col justify-center">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5 lg:hidden mb-2">
-                <img
-                  src="/images/sanket-logo.png"
-                  alt="SANKETRA logo"
-                  className="w-9 h-9 object-contain"
-                />
-                <span className="font-heading font-bold text-lg text-[#204F78]">SANKETRA</span>
-              </div>
+          <div className="lg:col-span-7 bg-white/95 backdrop-blur-xl p-6 sm:p-8 space-y-4 flex flex-col justify-start">
+            <div className="space-y-1">
               <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#204F78]">
-                {tab === 'login' ? 'SANKETRA' : 'Create Your Account'}
+                {tab === 'login' ? 'Sign In to SANKETRA' : 'Create Your Account'}
               </h1>
               <p className="text-xs sm:text-sm text-slate-500">
                 {isMentor
