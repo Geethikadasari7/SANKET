@@ -1,86 +1,283 @@
-# SANKETRA — Beyond Prediction. Into Prevention.
 
-**Live App:** [https://sanketra-two.vercel.app/](https://sanketra-two.vercel.app/)
+<h1 align="center">SANKETRA – Beyond Prediction. Into Prevention.</h1>
 
-SANKETRA is a privacy-first Student Wellbeing Early Intervention Companion built by **Team 91** for ServiceNow Co-Innovation Day 2026 (Track 02 – Early Warning System). It helps universities notice personal engagement shifts early, support students through voluntary Silent Signal check-ins and direct support requests, and coordinate real-time mentor follow-ups and campus referrals without clinical labels or invasive monitoring.
+<h3 align="center">A Student Wellbeing Early Intervention Companion</h3>
 
-## Architecture & Tech Stack
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts, Lucide Icons
-- **Backend:** Supabase (PostgreSQL, Row Level Security, Supabase Auth, Supabase Realtime)
-- **Hosting:** Vercel (frontend) + Supabase (database, auth, realtime)
+<p align="center">
+  <a href="https://sanketra-two.vercel.app/">
+    <img src="https://img.shields.io/badge/EXPLORE-LIVE%20PROTOTYPE-0D9488?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Prototype">
+  </a>
+  <a href="https://youtu.be/1jmNIqQ04-A">
+    <img src="https://img.shields.io/badge/WATCH-PROJECT%20PRESENTATION-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube Presentation">
+  </a>
+  <a href="https://github.com/Geethikadasari7/SANKETRA">
+    <img src="https://img.shields.io/badge/VIEW-SOURCE%20CODE-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository">
+  </a>
+</p>
 
-> **Security & Honesty Design Principles**
-> - No `LocalStorage` database fallback or fake API responses.
-> - No clinical mental-health risk scores or automated diagnoses.
-> - Private personal journal notes (`private_journal_note`) are isolated at the PostgreSQL RLS layer.
-> - Mentor privileges cannot be self-assigned and require Administrator approval before student data is visible.
-> - Real-time in-app notifications work out of the box via Supabase Realtime; external SMS OTP requires configuring a supported SMS provider in Supabase Auth.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Supabase-Backend-3FCF8E?style=flat-square&logo=supabase" alt="Supabase">
+  <img src="https://img.shields.io/badge/Deployment-Vercel-black?style=flat-square&logo=vercel" alt="Vercel">
+</p>
 
 ---
 
-## 1. Local Setup & Supabase Configuration
+## About SANKETRA
 
-### Step A: Install dependencies
+Student disengagement rarely happens overnight. It often begins with subtle changes in attendance, academic participation, daily routines, and personal wellbeing.
+
+These signals can go unnoticed until students face significant challenges.
+
+**SANKETRA aims to change that.**
+
+SANKETRA is a student-centred early intervention companion designed to help educational institutions identify changes in individual student engagement, encourage voluntary wellbeing check-ins, generate explainable alerts, and connect students with timely mentor support.
+
+Instead of comparing students against one another, SANKETRA focuses on individual engagement patterns and personal baselines.
+
+**Our vision is simple: Notice earlier. Listen better. Support meaningfully.**
+
+## The Problem
+
+Educational institutions face several challenges in identifying and supporting students who may be experiencing disengagement:
+
+- Early changes in student engagement can go unnoticed.
+- Every student has different behavioural and academic patterns.
+- Students may hesitate to communicate personal difficulties.
+- Mentors need meaningful context to understand student concerns.
+- Sensitive wellbeing information requires appropriate privacy controls.
+- Interventions need consistent follow-up.
+
+SANKETRA brings these elements together in one connected platform.
+
+## Our Approach
+
+SANKETRA follows five stages:
+
+| Stage | Description |
+|---|---|
+| **NOTICE** | Identify changes in a student's personal engagement baseline. |
+| **LISTEN** | Enable voluntary student wellbeing check-ins. |
+| **UNDERSTAND** | Explain the indicators contributing to an alert. |
+| **CONNECT** | Help authorized mentors provide appropriate support. |
+| **FOLLOW UP** | Track referrals and intervention progress. |
+
+## Key Features
+
+### 1. Personal Baseline Intelligence
+
+Recognizes changes in an individual's engagement patterns instead of comparing students against one another.
+
+### 2. Explainable Alerts
+
+Highlights the indicators contributing to detected changes, helping mentors understand why attention may be needed.
+
+### 3. Silent Signal
+
+Provides students with a voluntary channel to communicate their wellbeing and indicate whether they would like support.
+
+### 4. Mentor Dashboard
+
+Allows authorized mentors to review permitted student information, receive notifications, manage referrals, and monitor follow-ups.
+
+### 5. Privacy-First Controls
+
+Provides student sharing preferences and protects private personal reflections through database-level security.
+
+### 6. Follow-up Management
+
+Tracks intervention progress through the workflow:
+
+`New → Reviewed → Contacted → Referred → Resolved`
+
+## How It Works
+
+1. Student engagement information is recorded.
+2. The platform considers changes against the student's personal baseline.
+3. Students can voluntarily submit a Silent Signal check-in.
+4. Relevant alerts become available to authorized mentors according to applicable privacy controls.
+5. Mentors review the information and decide on appropriate support.
+6. Referrals and follow-up progress are tracked.
+7. Relevant updates are synchronized across the application.
+
+SANKETRA is designed to support mentors and counsellors, not replace human judgement or care.
+
+## User Roles
+
+| User | Capabilities |
+|---|---|
+| **Student** | Personal dashboard, voluntary check-ins, privacy preferences, and updates. |
+| **Mentor** | Permitted student insights, alerts, referrals, and follow-up tracking. |
+| **Administrator** | Mentor approval, student assignment, access administration, and platform management. |
+
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| Animations | Framer Motion |
+| Data Visualization | Recharts |
+| Icons | Lucide Icons |
+| Backend | Supabase |
+| Database | PostgreSQL |
+| Authentication | Supabase Auth |
+| Authorization | PostgreSQL Row Level Security (RLS) |
+| Real-time Updates | Supabase Realtime |
+| Hosting | Vercel |
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Student / Mentor / Administrator] --> B[React + TypeScript Frontend]
+    B --> C[Supabase Authentication]
+    B --> D[Application Services]
+    D --> E[PostgreSQL Database]
+    E --> F[Row Level Security]
+    E --> G[Database Triggers]
+    E --> H[Supabase Realtime]
+    H --> I[Live Notifications and Updates]
+    F --> J[Role-Based Data Access]
+    J --> B
+```
+
+## Privacy and Security
+
+Student wellbeing information requires careful handling. Privacy is a core design principle of SANKETRA.
+
+- PostgreSQL Row Level Security controls access to protected records.
+- Private personal journal notes are isolated at the database security layer.
+- Mentor privileges cannot be self-assigned and require administrator approval.
+- Students can control whether permitted check-in information is shared.
+- SANKETRA does not provide clinical mental-health diagnoses or clinical risk scores.
+- The application does not use LocalStorage as a substitute database or fake API responses.
+- Supabase service-role keys must never be exposed in frontend source code.
+
+**Our principle: Technology should support human care, not replace it.**
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm
+- Git
+- A Supabase account
+
+### 1. Clone the Repository
+
 ```bash
-cd sanketra-app
+git clone https://github.com/Geethikadasari7/SANKETRA.git
+cd SANKETRA
+```
+
+### 2. Install Dependencies
+
+```bash
 npm install
 ```
 
-### Step B: Create your Supabase Project
-1. Go to [https://supabase.com](https://supabase.com) and create a new project.
-2. Open **Project Settings → Data API / API Keys** and copy:
-   - `Project URL` (`VITE_SUPABASE_URL`)
-   - `anon public key` (`VITE_SUPABASE_ANON_KEY`)
-3. Copy `.env.example` to `.env.local` inside `sanketra-app/`:
+### 3. Configure Supabase
+
+Create a project at [Supabase](https://supabase.com).
+
+Obtain your Project URL and anon public key from Project Settings.
+
+Create a `.env.local` file in the project root:
+
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 ```
-*(Never place `service_role` keys in `.env.local` or frontend source code.)*
 
-### Step C: Run SQL Migrations
-In the Supabase Dashboard **SQL Editor**, run the three migration files in exact numerical order:
-1. `supabase/migrations/001_initial_schema.sql` — Creates all 17 PostgreSQL tables, indexes, triggers, and enables `supabase_realtime` publication.
-2. `supabase/migrations/002_rls_and_triggers.sql` — Creates auth signup triggers, privilege-escalation guards, and strict Row Level Security policies.
-3. `supabase/migrations/003_demo_seed_rpc.sql` — Adds `seed_synthetic_student_history(target_student_id)` RPC so a student account can opt into synthetic 6-week demo history.
+Never expose your Supabase `service_role` key in frontend source code.
 
-### Step D: Configure Auth Redirect URLs
-In Supabase **Authentication → URL Configuration**:
-- **Site URL:** `http://localhost:5173` (or your Vercel production URL)
-- **Redirect URLs:** add both `http://localhost:5173/**` and your Vercel deployment URL `https://your-app.vercel.app/**`.
+### 4. Run Database Migrations
 
-### Step E: Promote Your First Administrator
-1. Register one account normally through the UI.
-2. Open Supabase **SQL Editor** and run:
-```sql
-UPDATE public.profiles
-SET role = 'admin', approval_status = 'approved'
-WHERE email = 'your-admin-email@example.com';
-```
-3. Sign out and sign back in to open the **SANKETRA Administrator Console**, where you can approve mentors, assign students to mentors, and generate Team 91 demo invite codes.
+Open the Supabase Dashboard SQL Editor and execute these files in numerical order:
 
-### Step F: Run Locally
+1. `supabase/migrations/001_initial_schema.sql`
+2. `supabase/migrations/002_rls_and_triggers.sql`
+3. `supabase/migrations/003_demo_seed_rpc.sql`
+
+### 5. Configure Authentication
+
+In Supabase Authentication → URL Configuration, configure:
+
+- Site URL: `http://localhost:5173`
+- Redirect URL: `http://localhost:5173/**`
+- Your production Vercel URL and its redirect pattern.
+
+### 6. Start the Application
+
 ```bash
 npm run dev
 ```
 
+Open `http://localhost:5173` in your browser.
+
+## Deployment
+
+SANKETRA uses Vercel for frontend hosting and Supabase for backend services.
+
+1. Import the GitHub repository into Vercel.
+2. Configure the required environment variables.
+3. Verify Supabase authentication redirect URLs.
+4. Deploy the application.
+
+The Vite production build is generated in the `dist/` directory.
+
+## Verification Checklist
+
+The application includes end-to-end verification scenarios for:
+
+- Landing page and contact form.
+- Student registration and verification.
+- Mentor registration and administrator approval.
+- Student–mentor assignment.
+- Real-time check-in and mentor notifications.
+- Referral and follow-up synchronization.
+- Privacy settings and private journal isolation.
+- Password recovery.
+
+## Project Links
+
+| Resource | Link |
+|---|---|
+| Live Prototype | [Explore SANKETRA](https://sanketra-two.vercel.app/) |
+| GitHub Repository | [View Source Code](https://github.com/Geethikadasari7/SANKETRA) |
+| YouTube Presentation | [Watch Team 91's Project Pitch](https://youtu.be/1jmNIqQ04-A) |
+| Google Drive Recording | [Watch Recorded Presentation](https://drive.google.com/file/d/1yQLbazrIMN92wdOBs4MOgaxowZkWU7iD) |
+
 ---
 
-## 2. Vercel Deployment
-1. Push `sanketra-app/` (or the `SANKETRA` repository root) to GitHub and import directly in Vercel.
-2. Add environment variables in Vercel Project Settings:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-3. Deploy (`vite build` outputs `dist/`).
+## Developed By
+
+**Team 91 | ServiceNow Co-Innovation Day 2026**  
+**Track 02 – Early Warning System**
+
+| Team Member | Institution | Email |
+|---|---|---|
+| **Geethika Dasari (Team Lead)** | Pragati University, Andhra Pradesh | [geethikaadasari@gmail.com](mailto:geethikaadasari@gmail.com) |
+| **Kruthika** | Sreenidhi University, Hyderabad | [kruthika18@gmail.com](mailto:kruthika18@gmail.com) |
+| **Ananya** | Maharishi Markandeshwar University, Haryana | [ananya12bansal@gmail.com](mailto:ananya12bansal@gmail.com) |
+| **Likith Gowda** | Dayananda Sagar University, Karnataka | [vinuthay.k2019@gmail.com](mailto:vinuthay.k2019@gmail.com) |
+| **Vaibhav Budhia** | Bennett University, Uttar Pradesh | [vaibhavbudhia21@gmail.com](mailto:vaibhavbudhia21@gmail.com) |
+| **Kalaiarasi Sankaran** | Karpagam University, Tamil Nadu | [kalaiarasisankaran@gmail.com](mailto:kalaiarasisankaran@gmail.com) |
+
+## Acknowledgements
+
+We sincerely thank **ServiceNow** for providing us with the opportunity to participate in Co-Innovation Day 2026 and develop a solution addressing an important challenge in student wellbeing.
+
+We are grateful to our respective institutions, mentors, and everyone who supported Team 91 throughout this journey.
+
+This project is currently shared for educational, demonstration, and evaluation purposes.
+
 
 ---
 
-## 3. Live End-to-End Verification Checklist (Tests 1–8)
-1. **Landing & Contact:** Verify animated campus photo slideshow (`LandingPage`), Team 91 cards (`About Us`), and Contact Us DB insertion into `contact_messages`.
-2. **Student Registration & Verification:** Register a student account via `Student Login → Student Registration` and verify email if enabled.
-3. **Mentor Registration & Approval Gate:** Register a mentor account; confirm they see `"Mentor Approval Pending"` until approved in the Admin Console.
-4. **Student–Mentor Pairing:** In Admin Console, approve the mentor and assign the student account.
-5. **Realtime Check-in → Mentor Alert:** Open Browser 1 (Student) and Browser 2 (Mentor). Submit a Silent Signal check-in with `"Yes, please."` in Browser 1; verify the alert and notification appear live in Browser 2 without refreshing.
-6. **Mentor Referral & Follow-up → Student Sync:** In Browser 2 (Mentor), create a referral or update Follow-up status (`New` → `Reviewed` → `Contacted` → `Referred` → `Resolved`); verify Browser 1 (Student) updates in real time.
-7. **Privacy Isolation:** Toggle off `Share check-in mood & summary` or enter text in `Private Personal Reflection`; verify mentors cannot read private notes.
-8. **Password Recovery:** Trigger `Forgot Password` from Login, open the Supabase email link, and verify `/reset-password` updates the password cleanly.
+<p align="center">
+  <strong>SANKETRA – Beyond Prediction. Into Prevention.</strong><br>
+  <em>Notice earlier. Listen better. Support meaningfully.</em>
+</p>
