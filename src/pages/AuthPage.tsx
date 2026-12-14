@@ -375,7 +375,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 <span className="font-heading font-bold text-lg text-[#204F78]">SANKETRA</span>
               </div>
               <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#204F78]">
-                {tab === 'login' ? 'Sign In to SANKETRA' : 'Create Your Account'}
+                {tab === 'login' ? 'SANKETRA' : 'Create Your Account'}
               </h1>
               <p className="text-xs sm:text-sm text-slate-500">
                 {isMentor

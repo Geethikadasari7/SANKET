@@ -28,7 +28,7 @@ const TEAM_91_MEMBERS: {
     photo: '/images/team/geethika.jpg',
   },
   {
-    name: 'Krithika',
+    name: 'Kruthika',
     university: 'Sreenidhi University, Hyderabad',
     photo: '/images/team/krithika.jpg',
   },
