@@ -67,7 +67,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           alt="University campus courtyard"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#F7F9FC]/75 via-[#E8F2FC]/68 to-[#DFF4EA]/72 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#F7F9FC]/75 via-[#E8F2FC]/65 to-[#DFF4EA]/75 backdrop-blur-[1px]" />
 
         <div className="relative z-10 bg-white/95 backdrop-blur-xl rounded-3xl border border-[#204F78]/15 shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5">
           <div>

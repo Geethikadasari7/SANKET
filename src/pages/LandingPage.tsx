@@ -128,7 +128,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
               className="absolute inset-0 w-full h-full object-cover object-center"
             />
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0F2A44]/95 via-[#173B5E]/78 to-[#204F78]/15" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0F2A44]/95 via-[#173B5E]/75 to-[#204F78]/15" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A44]/65 via-transparent to-transparent" />
         </div>
 

@@ -275,7 +275,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           alt="Students walking across university campus"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#F7F9FC]/72 via-[#E8F2FC]/65 to-[#DFF4EA]/70 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#F7F9FC]/75 via-[#E8F2FC]/65 to-[#DFF4EA]/75 backdrop-blur-[1px]" />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -284,7 +284,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           className="relative z-10 w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl border border-[#204F78]/15 grid lg:grid-cols-12"
         >
           {/* Left Glass Brand & Story Panel */}
-          <div className="lg:col-span-5 bg-gradient-to-br from-[#123352]/92 via-[#19456E]/90 to-[#116962]/90 backdrop-blur-xl text-white p-7 sm:p-9 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-white/15">
+          <div className="lg:col-span-5 bg-[#123352] bg-gradient-to-br from-[#123352]/95 via-[#19456E]/95 to-[#116962]/95 backdrop-blur-xl text-white p-7 sm:p-9 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-white/15">
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <span className="w-11 h-11 flex items-center justify-center shrink-0">
