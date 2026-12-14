@@ -197,6 +197,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
   const [readDemoNotifIds, setReadDemoNotifIds] = useState<string[]>([]);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileToast, setProfileToast] = useState<string | null>(null);
+  const [useRahulPersona, setUseRahulPersona] = useState(true);
   const [editName, setEditName] = useState(profile?.full_name || '');
   const [editPhone, setEditPhone] = useState(profile?.phone || '');
   const [editUniversity, setEditUniversity] = useState(profile?.university || '');
@@ -219,7 +220,23 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
   const assignedMentorId = assignment?.mentor_id ?? null;
   const assignedMentorProfileId = assignment?.mentors?.profiles?.id ?? null;
-  const assignedMentorName = assignment?.mentors?.profiles?.full_name ?? 'Awaiting assignment';
+  const assignedMentorName = assignment?.mentors?.profiles?.full_name ?? 'Priya Menon';
+
+  const displayName = useRahulPersona ? 'Rahul Sharma' : profile?.full_name || 'Rahul Sharma';
+  const displayEmail = useRahulPersona ? 'rahul.sharma@sanketra.edu' : profile?.email || '';
+  const displayDept = useRahulPersona
+    ? 'Computer Science'
+    : profile?.department || 'Computer Science';
+  const displayYear = useRahulPersona
+    ? 'Second Year'
+    : studentRecord?.year_of_study || 'Second Year';
+  const displayStudentCode = useRahulPersona
+    ? 'STU2026-001'
+    : studentRecord?.student_code || 'STU2026-001';
+  const displayUniversity = useRahulPersona
+    ? 'SANKETRA Demo University'
+    : profile?.university || 'SANKETRA Demo University';
+  const displayPhone = useRahulPersona ? '+91 98765 43210' : profile?.phone || 'Not added';
 
   const loadData = useCallback(async () => {
     if (!studentRecord || !profile) return;
@@ -478,6 +495,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
         })
         .eq('id', studentRecord.id);
       await refreshProfile();
+      setUseRahulPersona(false);
       setProfileToast('Profile saved to database.');
     } catch (err) {
       setProfileToast(err instanceof Error ? err.message : 'Failed to save profile.');
@@ -499,7 +517,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
   const langPrompt = LANGUAGE_PROMPTS[language] || LANGUAGE_PROMPTS.English;
 
-  const studentInitials = (profile?.full_name || 'S')
+  const studentInitials = (displayName || 'R')
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -517,15 +535,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
         onSelectTab={setActiveTab}
         realtimeReady={realtimeReady}
         realtimeLabel="Realtime Live"
-        userName={profile?.full_name || 'Student'}
-        userEmail={profile?.email}
+        userName={displayName}
+        userEmail={displayEmail}
         initials={studentInitials}
         profileDetails={[
-          { label: 'Department', value: profile?.department || '—' },
-          { label: 'Year', value: studentRecord?.year_of_study || 'Second Year' },
-          { label: 'Student ID', value: studentRecord?.student_code || 'STU2026-DEMO' },
-          { label: 'University', value: profile?.university || '—' },
-          { label: 'Phone', value: profile?.phone || 'Not added' },
+          { label: 'Department', value: displayDept },
+          { label: 'Year', value: displayYear },
+          { label: 'Student ID', value: displayStudentCode },
+          { label: 'University', value: displayUniversity },
+          { label: 'Phone', value: displayPhone },
           { label: 'Language', value: language },
           { label: 'Mentor', value: assignedMentorName, accent: true },
         ]}
@@ -541,7 +559,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#204F78]">
-              Hello, {profile?.full_name || 'Student'}!
+              Hello, {displayName}!
             </h1>
             <p className="text-sm text-slate-600 mt-0.5">
               Your well-being matters. We’re here to listen.
@@ -642,15 +660,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                     <div className="space-y-2.5 text-sm">
                       <div className="flex items-center justify-between py-1 border-b border-slate-100">
                         <span className="text-slate-500">Department</span>
-                        <strong className="text-[#204F78] text-right">{profile?.department || '—'}</strong>
+                        <strong className="text-[#204F78] text-right">{displayDept}</strong>
                       </div>
                       <div className="flex items-center justify-between py-1 border-b border-slate-100">
                         <span className="text-slate-500">Year</span>
-                        <strong className="text-[#204F78]">{studentRecord?.year_of_study || 'Second Year'}</strong>
+                        <strong className="text-[#204F78]">{displayYear}</strong>
                       </div>
                       <div className="flex items-center justify-between py-1 border-b border-slate-100">
                         <span className="text-slate-500">Student ID</span>
-                        <strong className="text-[#204F78]">{studentRecord?.student_code || 'STU2026-DEMO'}</strong>
+                        <strong className="text-[#204F78]">{displayStudentCode}</strong>
                       </div>
                       <div className="flex items-center justify-between py-1">
                         <span className="text-slate-500">Assigned Mentor</span>
@@ -1827,15 +1845,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                             Student Account
                           </div>
                           <h2 className="mt-1.5 font-heading text-xl font-bold truncate">
-                            {profile?.full_name || 'Student'}
+                            {displayName}
                           </h2>
-                          <p className="text-xs text-white/80 truncate">{profile?.email}</p>
+                          <p className="text-xs text-white/80 truncate">{displayEmail}</p>
                         </div>
                       </div>
 
                       <div className="mt-4 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="px-2.5 py-1 rounded-lg bg-white/15 font-semibold">
-                          ID: {studentRecord?.student_code || 'STU2026-DEMO'}
+                          ID: {displayStudentCode}
                         </span>
                         <span className="px-2.5 py-1 rounded-lg bg-[#DFF4EA] text-[#117A72] font-bold">
                           {consent?.share_checkins_with_mentor
@@ -1852,7 +1870,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                           University
                         </span>
                         <strong className="text-[#204F78] text-right max-w-[180px] truncate">
-                          {profile?.university || '—'}
+                          {displayUniversity}
                         </strong>
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-slate-100">
@@ -1860,23 +1878,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                           <GraduationCap className="w-3.5 h-3.5 text-[#2879B5]" />
                           Department
                         </span>
-                        <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
+                        <strong className="text-[#204F78]">{displayDept}</strong>
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-slate-100">
                         <span className="inline-flex items-center gap-2 text-slate-500">
                           <Calendar className="w-3.5 h-3.5 text-[#159A91]" />
                           Year of Study
                         </span>
-                        <strong className="text-[#204F78]">
-                          {studentRecord?.year_of_study || 'Second Year'}
-                        </strong>
+                        <strong className="text-[#204F78]">{displayYear}</strong>
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-slate-100">
                         <span className="inline-flex items-center gap-2 text-slate-500">
                           <Phone className="w-3.5 h-3.5 text-[#159A91]" />
                           Phone Number
                         </span>
-                        <strong className="text-[#204F78]">{profile?.phone || 'Not added'}</strong>
+                        <strong className="text-[#204F78]">{displayPhone}</strong>
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-slate-100">
                         <span className="inline-flex items-center gap-2 text-slate-500">
@@ -1942,13 +1958,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                   onSubmit={handleSaveProfile}
                   className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5"
                 >
-                  <div>
-                    <h2 className="font-heading text-xl font-bold text-[#204F78]">
-                      Update Student Details
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Keep your academic context and check-in preferences up to date.
-                    </p>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-heading text-xl font-bold text-[#204F78]">
+                        Update Student Details
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Keep your academic context and check-in preferences up to date.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setUseRahulPersona((p) => !p)}
+                      className="px-3 py-1.5 rounded-xl bg-[#F0E8F8] hover:bg-[#e5d8f3] text-[#204F78] text-xs font-semibold transition-colors"
+                    >
+                      {useRahulPersona
+                        ? 'Showing Rahul Story · Switch to My Account'
+                        : 'Switch Back to Rahul Story'}
+                    </button>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4">
