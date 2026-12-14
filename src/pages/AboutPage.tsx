@@ -38,14 +38,14 @@ const TEAM_91_MEMBERS: {
     photo: '/images/team/ananya.jpg',
   },
   {
-    name: 'Vaibhav',
-    university: 'Bennett University, Uttar Pradesh',
-    photo: '/images/team/vaibhav.jpg',
-  },
-  {
     name: 'Likith',
     university: 'Dayananda Sagar University, Karnataka',
     photo: '/images/team/likith.jpg',
+  },
+  {
+    name: 'Vaibhav',
+    university: 'Bennett University, Uttar Pradesh',
+    photo: '/images/team/vaibhav.jpg',
   },
   {
     name: 'Sankaran',
