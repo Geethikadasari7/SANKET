@@ -1332,7 +1332,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                       {checkIns.map((ci) => (
                         <div
                           key={ci.id}
-                          className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 space-y-1.5"
+                          className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 border-l-4 border-l-[#159A91] space-y-2"
                         >
                           <div className="flex items-center justify-between">
                             <MoodBadge mood={ci.mood} />
@@ -1344,8 +1344,22 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                             Day: <strong>{ci.day_summary}</strong> ·{' '}
                             {ci.shared_with_mentor ? 'Shared with mentor' : 'Kept private'}
                           </div>
+                          {ci.challenges.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {ci.challenges.map((ch) => (
+                                <span
+                                  key={ch}
+                                  className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] text-slate-600"
+                                >
+                                  {ch}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                           {ci.public_summary && (
-                            <p className="text-xs text-slate-700 italic">“{ci.public_summary}”</p>
+                            <p className="text-xs text-slate-700 italic bg-white p-2.5 rounded-lg border border-slate-100">
+                              “{ci.public_summary}”
+                            </p>
                           )}
                         </div>
                       ))}
@@ -1359,16 +1373,36 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
             {activeTab === 'support' && (
               <div className="space-y-6">
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {CAMPUS_OFFICES.map((office) => {
+                  {CAMPUS_OFFICES.map((office, idx) => {
                     const Icon = office.icon;
+                    const selected = reqOffice === office.title;
+                    const iconStyles = [
+                      'bg-[#E8F2FC] text-[#2879B5]',
+                      'bg-[#FEF6E6] text-[#B45309]',
+                      'bg-[#F0E8F8] text-[#6B46C1]',
+                      'bg-[#DFF4EA] text-[#117A72]',
+                    ][idx % 4];
                     return (
                       <div
                         key={office.title}
-                        className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4"
+                        className={`bg-white rounded-2xl p-5 border shadow-sm flex flex-col justify-between gap-4 transition-all ${
+                          selected
+                            ? 'border-[#159A91] ring-2 ring-[#159A91]/25 shadow-md'
+                            : 'border-slate-200 hover:shadow-md'
+                        }`}
                       >
                         <div>
-                          <div className="w-10 h-10 rounded-xl bg-[#E8F2FC] text-[#2879B5] flex items-center justify-center">
-                            <Icon className="w-5 h-5" />
+                          <div className="flex items-center justify-between">
+                            <div
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconStyles}`}
+                            >
+                              <Icon className="w-5 h-5" />
+                            </div>
+                            {selected && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#DFF4EA] text-[#117A72] text-[10px] font-bold">
+                                Selected
+                              </span>
+                            )}
                           </div>
                           <h3 className="mt-3 font-heading font-bold text-base text-[#204F78]">
                             {office.title}
@@ -1378,10 +1412,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                           </p>
                         </div>
                         <button
+                          type="button"
                           onClick={() => setReqOffice(office.title)}
-                          className="w-full py-2 rounded-xl bg-[#F7F9FC] hover:bg-[#DFF4EA] text-[#204F78] text-xs font-semibold border border-slate-200"
+                          className={`w-full py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                            selected
+                              ? 'bg-[#159A91] text-white border-[#159A91]'
+                              : 'bg-[#F7F9FC] hover:bg-[#DFF4EA] text-[#204F78] border-slate-200'
+                          }`}
                         >
-                          Select Office
+                          {selected ? 'Selected for Request ✓' : 'Select Office'}
                         </button>
                       </div>
                     );
@@ -1547,42 +1586,84 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
             {/* APPOINTMENTS */}
             {activeTab === 'appointments' && (
-              <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-heading text-xl font-bold text-[#204F78]">
-                    Scheduled Appointments
-                  </h2>
-                  {appointments.length === 0 && (
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F0E8F8] text-[#204F78]">
-                      Judge Showcase Preview
-                    </span>
-                  )}
+              <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-heading text-xl font-bold text-[#204F78]">
+                      Scheduled Appointments
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Upcoming 1-on-1 conversations with {assignedMentorName} and campus support offices
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {appointments.length === 0 && (
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F0E8F8] text-[#204F78]">
+                        Judge Showcase Preview
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('support')}
+                      className="px-3.5 py-1.5 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-[#204F78] text-xs font-semibold transition-colors"
+                    >
+                      Request Earlier Slot →
+                    </button>
+                  </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
-                  {effectiveAppointments.map((apt) => (
-                    <div
-                      key={apt.id}
-                      className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 space-y-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-sm text-[#204F78]">
-                          {apt.scheduled_date} at {apt.scheduled_time}
-                        </span>
-                        <StatusBadge status={apt.status} />
+                  {effectiveAppointments.map((apt) => {
+                    const d = new Date(apt.scheduled_date);
+                    const monthLabel = Number.isNaN(d.getTime())
+                      ? 'DEC'
+                      : d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+                    const dayLabel = Number.isNaN(d.getTime())
+                      ? apt.scheduled_date.slice(-2)
+                      : String(d.getDate()).padStart(2, '0');
+                    return (
+                      <div
+                        key={apt.id}
+                        className="p-5 rounded-2xl bg-[#F7F9FC] border border-slate-200/90 hover:shadow-md transition-all flex items-start gap-4"
+                      >
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#204F78] to-[#159A91] text-white flex flex-col items-center justify-center shrink-0 shadow-sm">
+                          <span className="text-[10px] font-bold tracking-wider text-[#DFF4EA]">
+                            {monthLabel}
+                          </span>
+                          <span className="font-heading text-lg font-extrabold leading-none mt-0.5">
+                            {dayLabel}
+                          </span>
+                        </div>
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-heading font-bold text-sm text-[#204F78]">
+                              {apt.scheduled_time}
+                            </span>
+                            <StatusBadge status={apt.status} />
+                          </div>
+                          <div className="text-xs font-medium text-[#159A91]">
+                            {apt.location_or_mode}
+                          </div>
+                          {apt.notes && (
+                            <p className="text-xs text-slate-600 leading-relaxed">{apt.notes}</p>
+                          )}
+                        </div>
                       </div>
-                      <div className="text-xs text-slate-600">{apt.location_or_mode}</div>
-                      {apt.notes && <p className="text-xs text-slate-500">{apt.notes}</p>}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             {/* NOTIFICATIONS */}
             {activeTab === 'notifications' && (
-              <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-heading text-xl font-bold text-[#204F78]">Notifications</h2>
+                  <div>
+                    <h2 className="font-heading text-xl font-bold text-[#204F78]">Notifications</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Real-time check-in confirmations, mentor outreach, and appointment reminders
+                    </p>
+                  </div>
                   {notifications.length === 0 && (
                     <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F0E8F8] text-[#204F78]">
                       Judge Showcase Preview
@@ -1593,16 +1674,28 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                   {effectiveNotifications.map((n) => (
                     <button
                       key={n.id}
+                      type="button"
                       onClick={() => void handleMarkRead(n)}
-                      className={`w-full text-left p-4 rounded-xl border transition-colors flex items-start justify-between gap-4 ${
+                      className={`w-full text-left p-4 rounded-2xl border transition-all flex items-start justify-between gap-4 hover:shadow-sm ${
                         n.is_read
                           ? 'bg-white border-slate-200'
-                          : 'bg-[#E8F2FC]/70 border-[#2879B5]/40'
+                          : 'bg-[#E8F2FC]/70 border-[#2879B5]/40 border-l-4 border-l-[#159A91]'
                       }`}
                     >
-                      <div>
-                        <div className="font-semibold text-sm text-[#204F78]">{n.title}</div>
-                        <p className="text-xs text-slate-600 mt-1">{n.message}</p>
+                      <div className="flex items-start gap-3">
+                        <span
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                            n.is_read
+                              ? 'bg-slate-100 text-slate-500'
+                              : 'bg-[#DFF4EA] text-[#117A72]'
+                          }`}
+                        >
+                          <Bell className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <div className="font-semibold text-sm text-[#204F78]">{n.title}</div>
+                          <p className="text-xs text-slate-600 mt-1">{n.message}</p>
+                        </div>
                       </div>
                       <div className="text-right shrink-0">
                         <span className="text-[11px] text-slate-500 block">

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, LogOut, Radio, User, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, LogOut, Radio, User, X } from 'lucide-react';
 
 export interface DrawerNavItem<T extends string> {
   id: T;
@@ -82,7 +82,7 @@ export function DashboardChrome<T extends string>({
       <header
         className={`${headerBgClass} text-white px-4 sm:px-6 h-16 flex items-center justify-between sticky top-0 z-40 shadow-md border-b border-white/10`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           {/* Animated 3-Line Menu Toggle */}
           <motion.button
             type="button"
@@ -110,8 +110,35 @@ export function DashboardChrome<T extends string>({
             />
           </motion.button>
 
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 flex items-center justify-center shrink-0">
+          {/* Top-Left Back to Overview Button */}
+          <AnimatePresence>
+            {activeTab !== ('overview' as T) && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, x: -8, scale: 0.9 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -8, scale: 0.9 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ x: -2 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => onSelectTab('overview' as T)}
+                aria-label="Back to Overview"
+                title="Back to Overview"
+                className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition-colors shadow-sm"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">Overview</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
+
+          <button
+            type="button"
+            onClick={() => onSelectTab('overview' as T)}
+            className="flex items-center gap-2.5 text-left focus:outline-none group"
+            title="Go to Overview"
+          >
+            <span className="w-9 h-9 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
               <img
                 src="/images/sanket-logo-light.png"
                 alt="SANKETRA logo"
@@ -131,7 +158,7 @@ export function DashboardChrome<T extends string>({
                 {roleLabel}
               </div>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Right Status + Profile Icon Popover Trigger */}

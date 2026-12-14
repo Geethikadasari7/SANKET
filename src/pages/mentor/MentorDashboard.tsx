@@ -1149,11 +1149,24 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                         const latestAlert = effectiveAlerts.find((al) => al.student_id === sid);
 
                         return (
-                          <tr key={a.id} className="hover:bg-[#F7F9FC]">
-                            <td className="py-3.5 pr-4 font-semibold text-[#204F78]">
-                              {sProfile?.full_name}
-                              <div className="text-[11px] font-normal text-slate-500">
-                                {a.students?.student_code || 'Demo Student'}
+                          <tr key={a.id} className="hover:bg-[#F7F9FC] transition-colors">
+                            <td className="py-3.5 pr-4">
+                              <div className="flex items-center gap-3">
+                                <span className="w-8 h-8 rounded-full bg-[#E8F2FC] text-[#204F78] text-xs font-bold flex items-center justify-center shrink-0">
+                                  {(sProfile?.full_name || 'S')
+                                    .split(/\s+/)
+                                    .slice(0, 2)
+                                    .map((w) => w[0]?.toUpperCase() || '')
+                                    .join('')}
+                                </span>
+                                <div>
+                                  <div className="font-semibold text-[#204F78]">
+                                    {sProfile?.full_name}
+                                  </div>
+                                  <div className="text-[11px] font-normal text-slate-500">
+                                    {a.students?.student_code || 'Demo Student'}
+                                  </div>
+                                </div>
                               </div>
                             </td>
                             <td className="py-3.5 pr-4 text-xs text-slate-600">
@@ -1233,16 +1246,27 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                     return (
                       <div
                         key={al.id}
-                        className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4"
+                        className={`bg-white rounded-2xl p-6 border border-slate-200 border-l-4 ${
+                          al.status === 'New' ? 'border-l-[#2879B5]' : 'border-l-[#159A91]'
+                        } shadow-sm hover:shadow-md transition-shadow space-y-4`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div>
-                            <div className="text-xs font-bold uppercase tracking-wider text-[#2879B5]">
-                              {al.trigger_type} · {new Date(al.created_at).toLocaleString()}
+                          <div className="flex items-center gap-3">
+                            <span className="w-10 h-10 rounded-full bg-[#204F78] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                              {meta.name
+                                .split(/\s+/)
+                                .slice(0, 2)
+                                .map((w) => w[0]?.toUpperCase() || '')
+                                .join('')}
+                            </span>
+                            <div>
+                              <div className="text-xs font-bold uppercase tracking-wider text-[#2879B5]">
+                                {al.trigger_type} · {new Date(al.created_at).toLocaleString()}
+                              </div>
+                              <h3 className="font-heading text-lg font-bold text-[#204F78] mt-0.5">
+                                {al.headline}
+                              </h3>
                             </div>
-                            <h3 className="font-heading text-lg font-bold text-[#204F78] mt-0.5">
-                              {al.headline}
-                            </h3>
                           </div>
                           <StatusBadge status={al.status} />
                         </div>
@@ -1789,23 +1813,40 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                   </div>
                   {effectiveAppointments.map((apt) => {
                     const meta = getStudentMeta(apt.student_id);
+                    const d = new Date(apt.scheduled_date);
+                    const monthLabel = Number.isNaN(d.getTime())
+                      ? 'DEC'
+                      : d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+                    const dayLabel = Number.isNaN(d.getTime())
+                      ? apt.scheduled_date.slice(-2)
+                      : String(d.getDate()).padStart(2, '0');
                     return (
                       <div
                         key={apt.id}
-                        className="p-4 rounded-xl bg-[#F7F9FC] border border-slate-200 flex items-center justify-between gap-3"
+                        className="p-4 rounded-2xl bg-[#F7F9FC] border border-slate-200 flex items-center justify-between gap-3 hover:shadow-sm transition-shadow"
                       >
-                        <div>
-                          <div className="font-semibold text-sm text-[#204F78]">
-                            {meta.name} · {apt.scheduled_date} at {apt.scheduled_time}
+                        <div className="flex items-center gap-3.5">
+                          <div className="w-11 h-11 rounded-xl bg-[#204F78] text-white flex flex-col items-center justify-center shrink-0">
+                            <span className="text-[9px] font-bold text-[#DFF4EA] leading-none">
+                              {monthLabel}
+                            </span>
+                            <span className="font-heading text-sm font-extrabold leading-tight">
+                              {dayLabel}
+                            </span>
                           </div>
-                          <div className="text-xs text-slate-600">{apt.location_or_mode}</div>
+                          <div>
+                            <div className="font-semibold text-sm text-[#204F78]">
+                              {meta.name} · {apt.scheduled_time}
+                            </div>
+                            <div className="text-xs text-slate-600">{apt.location_or_mode}</div>
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <StatusBadge status={apt.status} />
                           {apt.status === 'Scheduled' && (
                             <button
                               onClick={() => void handleAppointmentStatus(apt, 'Completed')}
-                              className="px-2.5 py-1 rounded-lg bg-[#DFF4EA] text-[#117A72] text-xs font-semibold"
+                              className="px-2.5 py-1 rounded-lg bg-[#DFF4EA] hover:bg-[#ccebdd] text-[#117A72] text-xs font-semibold transition-colors"
                             >
                               Complete
                             </button>
