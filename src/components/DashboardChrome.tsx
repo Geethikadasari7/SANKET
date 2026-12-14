@@ -277,7 +277,7 @@ export function DashboardChrome<T extends string>({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 bg-[#0B2034]/55 backdrop-blur-[3px] z-50"
+              className="fixed inset-0 bg-[#0B2034]/15 z-50"
             />
             <motion.aside
               initial={{ x: '-100%', opacity: 0.7 }}
