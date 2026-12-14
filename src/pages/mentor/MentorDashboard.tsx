@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowRight,
   Bell,
+  Building2,
   Calendar,
   CheckCircle2,
   ClipboardCheck,
@@ -11,11 +12,14 @@ import {
   FilePlus2,
   HeartHandshake,
   LayoutDashboard,
+  Mail,
   MessageSquare,
+  Phone,
   Radio,
   Search,
   Send,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   User,
   Users,
@@ -155,6 +159,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
   // Profile Form
   const [editName, setEditName] = useState(profile?.full_name || '');
   const [editPhone, setEditPhone] = useState(profile?.phone || '');
+  const [editUniversity, setEditUniversity] = useState(profile?.university || '');
   const [editDept, setEditDept] = useState(profile?.department || '');
   const [editDesig, setEditDesig] = useState(mentorRecord?.designation || '');
 
@@ -162,6 +167,7 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     if (profile) {
       setEditName((prev) => prev || profile.full_name || '');
       setEditPhone((prev) => prev || profile.phone || '');
+      setEditUniversity((prev) => prev || profile.university || '');
       setEditDept((prev) => prev || profile.department || '');
     }
     if (mentorRecord) {
@@ -641,7 +647,12 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
     if (!supabase || !profile || !mentorRecord) return;
     await supabase
       .from('profiles')
-      .update({ full_name: editName.trim(), phone: editPhone.trim() || null, department: editDept.trim() })
+      .update({
+        full_name: editName.trim(),
+        phone: editPhone.trim() || null,
+        university: editUniversity.trim(),
+        department: editDept.trim(),
+      })
       .eq('id', profile.id);
     await supabase
       .from('mentors')
@@ -713,6 +724,8 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
           { label: 'Designation', value: mentorRecord?.designation || 'Faculty Mentor' },
           { label: 'Department', value: profile?.department || '—' },
           { label: 'University', value: profile?.university || '—' },
+          { label: 'Phone', value: profile?.phone || 'Not added' },
+          { label: 'Status', value: profile?.approval_status ?? 'approved' },
           {
             label: 'Assigned Cohort',
             value: `${effectiveAssignments.length} Students`,
@@ -1856,53 +1869,136 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
             {/* PROFILE */}
             {activeTab === 'profile' && (
               <div className="grid lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-                  <div className="flex items-center gap-3.5 pb-4 border-b border-slate-100">
-                    <div className="w-14 h-14 rounded-2xl bg-[#163957] text-white font-heading font-bold text-lg flex items-center justify-center shrink-0">
-                      {mentorInitials || <User className="w-6 h-6" />}
+                <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div className="bg-gradient-to-br from-[#163957] via-[#204F78] to-[#159A91] p-6 text-white">
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 rounded-2xl bg-white/20 border border-white/30 text-white font-heading font-bold text-xl flex items-center justify-center shrink-0 shadow-inner">
+                          {mentorInitials || <User className="w-7 h-7" />}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold uppercase tracking-wider text-[#DFF4EA]">
+                            <ShieldCheck className="w-3 h-3" />
+                            {mentorRecord?.institution_verified
+                              ? 'Institution Verified Mentor'
+                              : 'Faculty Mentor'}
+                          </div>
+                          <h2 className="mt-1.5 font-heading text-xl font-bold truncate">
+                            {profile?.full_name || 'Faculty Mentor'}
+                          </h2>
+                          <p className="text-xs text-white/80 truncate">{profile?.email}</p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="px-2.5 py-1 rounded-lg bg-white/15 font-semibold">
+                          {mentorRecord?.designation || 'Faculty Mentor'}
+                        </span>
+                        <StatusBadge status={profile?.approval_status ?? 'approved'} />
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h2 className="font-heading text-lg font-bold text-[#204F78] truncate">
-                        {profile?.full_name || 'Faculty Mentor'}
-                      </h2>
-                      <p className="text-xs text-slate-500 truncate">{profile?.email}</p>
+
+                    <div className="p-6 space-y-3 text-xs text-slate-600">
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Building2 className="w-3.5 h-3.5 text-[#2879B5]" />
+                          University
+                        </span>
+                        <strong className="text-[#204F78] text-right max-w-[180px] truncate">
+                          {profile?.university || '—'}
+                        </strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Users className="w-3.5 h-3.5 text-[#2879B5]" />
+                          Department
+                        </span>
+                        <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Phone className="w-3.5 h-3.5 text-[#159A91]" />
+                          Phone Number
+                        </span>
+                        <strong className="text-[#204F78]">{profile?.phone || 'Not added'}</strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <HeartHandshake className="w-3.5 h-3.5 text-[#159A91]" />
+                          Assigned Cohort
+                        </span>
+                        <strong className="text-[#159A91]">
+                          {effectiveAssignments.length} Students
+                        </strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <AlertCircle className="w-3.5 h-3.5 text-[#2879B5]" />
+                          Active Attention Queue
+                        </span>
+                        <strong className="text-[#204F78]">
+                          {unreviewedAlertsCount} alerts · {pendingReqCount} requests
+                        </strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Mail className="w-3.5 h-3.5 text-[#204F78]" />
+                          Mentor Since
+                        </span>
+                        <strong className="text-[#204F78]">
+                          {mentorRecord?.approved_at
+                            ? new Date(mentorRecord.approved_at).toLocaleDateString()
+                            : profile?.created_at
+                            ? new Date(profile.created_at).toLocaleDateString()
+                            : '2026'}
+                        </strong>
+                      </div>
                     </div>
                   </div>
-                  <div className="space-y-2.5 text-xs text-slate-600">
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span>Designation</span>
-                      <strong className="text-[#204F78]">
-                        {mentorRecord?.designation || 'Faculty Mentor'}
-                      </strong>
+
+                  <div className="px-6 pb-6 space-y-3">
+                    <div className="grid grid-cols-3 gap-2 text-center bg-[#F7F9FC] p-3 rounded-2xl border border-slate-200/80">
+                      <div>
+                        <div className="font-heading text-lg font-bold text-[#204F78]">
+                          {effectiveAssignments.length}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Students</div>
+                      </div>
+                      <div className="border-x border-slate-200">
+                        <div className="font-heading text-lg font-bold text-[#159A91]">
+                          {effectiveReferrals.length}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Referrals</div>
+                      </div>
+                      <div>
+                        <div className="font-heading text-lg font-bold text-[#2879B5]">
+                          {effectiveFollowUps.length}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Follow-ups</div>
+                      </div>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span>Department</span>
-                      <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
-                    </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span>University</span>
-                      <strong className="text-[#204F78]">{profile?.university || '—'}</strong>
-                    </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span>Account Status</span>
-                      <StatusBadge status={profile?.approval_status ?? 'approved'} />
-                    </div>
-                    <div className="flex justify-between py-1.5">
-                      <span>Assigned Cohort</span>
-                      <strong className="text-[#159A91]">
-                        {effectiveAssignments.length} Students
-                      </strong>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('students')}
+                      className="w-full py-2.5 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-[#204F78] text-xs font-semibold transition-colors"
+                    >
+                      Open Assigned Student Cohort →
+                    </button>
                   </div>
                 </div>
 
                 <form
                   onSubmit={handleSaveProfile}
-                  className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4"
+                  className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5"
                 >
-                  <h2 className="font-heading text-xl font-bold text-[#204F78]">
-                    Update Mentor Details
-                  </h2>
+                  <div>
+                    <h2 className="font-heading text-xl font-bold text-[#204F78]">
+                      Update Mentor Details
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Keep your advising designation, university, and contact details current.
+                    </p>
+                  </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -1911,7 +2007,17 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                       <input
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Official Email (Verified)
+                      </label>
+                      <input
+                        value={profile?.email || ''}
+                        disabled
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm cursor-not-allowed"
                       />
                     </div>
                     <div>
@@ -1921,17 +2027,8 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                       <input
                         value={editPhone}
                         onChange={(e) => setEditPhone(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Department
-                      </label>
-                      <input
-                        value={editDept}
-                        onChange={(e) => setEditDept(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                        placeholder="+91..."
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
                       />
                     </div>
                     <div>
@@ -1941,13 +2038,34 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
                       <input
                         value={editDesig}
                         onChange={(e) => setEditDesig(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        University
+                      </label>
+                      <input
+                        value={editUniversity}
+                        onChange={(e) => setEditUniversity(e.target.value)}
+                        placeholder="University name"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Department
+                      </label>
+                      <input
+                        value={editDept}
+                        onChange={(e) => setEditDept(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
                       />
                     </div>
                   </div>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-[#204F78] hover:bg-[#193f60] text-white text-sm font-semibold transition-colors"
+                    className="px-6 py-2.5 rounded-xl bg-[#204F78] hover:bg-[#193f60] text-white text-sm font-semibold transition-colors shadow-sm"
                   >
                     Save Mentor Profile
                   </button>

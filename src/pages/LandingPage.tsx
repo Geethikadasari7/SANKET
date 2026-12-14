@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BellRing,
   Building2,
+  CalendarCheck,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -15,6 +16,7 @@ import {
   MessageSquareHeart,
   ShieldCheck,
   TrendingUp,
+  User,
   Users,
   Workflow,
 } from 'lucide-react';
@@ -327,6 +329,103 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenLega
                 </div>
               );
             })}
+          </div>
+
+          {/* Rahul's 6-Step Real-World Story (Matching PPT User Journey) */}
+          <div className="mt-12 bg-gradient-to-br from-[#F7F9FC] via-white to-[#E8F2FC]/70 rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-2xl bg-[#204F78] text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <User className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F0E8F8] text-[#204F78] text-[11px] font-bold uppercase tracking-wider">
+                    Example User Journey · Rahul Sharma
+                  </span>
+                  <h3 className="mt-1 font-heading text-xl sm:text-2xl font-bold text-[#204F78]">
+                    How SANKETRA Supports Rahul Early
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('register')}
+                className="self-start md:self-center inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#159A91] hover:bg-[#118078] text-white text-xs font-semibold shadow-sm transition-colors"
+              >
+                Try Rahul’s Workflow Live
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+              {[
+                {
+                  num: '01',
+                  title: 'Drop Noticed',
+                  p1: 'Attendance drops',
+                  p2: 'Mentoring drops',
+                  color: 'border-t-4 border-t-[#2879B5] bg-[#E8F2FC]/45',
+                  badge: 'bg-[#2879B5] text-white',
+                },
+                {
+                  num: '02',
+                  title: 'Self Check-in',
+                  p1: 'Simple mobile form',
+                  p2: 'Feels overwhelmed',
+                  color: 'border-t-4 border-t-[#D97706] bg-[#FEF6E6]/55',
+                  badge: 'bg-[#D97706] text-white',
+                },
+                {
+                  num: '03',
+                  title: 'Mentor Alert',
+                  p1: 'Clear reason shown',
+                  p2: 'Sent to Priya Menon',
+                  color: 'border-t-4 border-t-[#E11D48] bg-rose-50/60',
+                  badge: 'bg-[#E11D48] text-white',
+                },
+                {
+                  num: '04',
+                  title: 'Mentor Talk',
+                  p1: '1-on-1 conversation',
+                  p2: 'Finds real concern',
+                  color: 'border-t-4 border-t-[#7C5CBF] bg-[#F0E8F8]/55',
+                  badge: 'bg-[#7C5CBF] text-white',
+                },
+                {
+                  num: '05',
+                  title: 'Right Support',
+                  p1: 'Academic · Aid',
+                  p2: 'Counselling · Welfare',
+                  color: 'border-t-4 border-t-[#159A91] bg-[#DFF4EA]/55',
+                  badge: 'bg-[#159A91] text-white',
+                },
+                {
+                  num: '06',
+                  title: 'Follow-up',
+                  p1: 'Confirmed & booked',
+                  p2: 'Progress tracked',
+                  color: 'border-t-4 border-t-[#059669] bg-emerald-50/60',
+                  badge: 'bg-[#059669] text-white',
+                },
+              ].map((step) => (
+                <div
+                  key={step.num}
+                  className={`rounded-2xl p-4 border border-slate-200/90 ${step.color} flex flex-col gap-1.5`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${step.badge}`}>
+                      {step.num}
+                    </span>
+                    <CalendarCheck className="w-3.5 h-3.5 text-slate-400" />
+                  </div>
+                  <div className="font-heading font-bold text-sm text-[#204F78] mt-1">
+                    {step.title}
+                  </div>
+                  <div className="text-[11px] text-slate-600 leading-snug">• {step.p1}</div>
+                  <div className="text-[11px] text-slate-600 leading-snug">• {step.p2}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

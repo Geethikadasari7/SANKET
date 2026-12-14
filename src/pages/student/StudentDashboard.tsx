@@ -5,19 +5,25 @@ import {
   ArrowRight,
   Bell,
   BookOpen,
+  Building2,
   Calendar,
   CheckCircle2,
   Compass,
   FileHeart,
+  Globe,
+  GraduationCap,
   HeartHandshake,
   LayoutDashboard,
   Lock,
+  Mail,
   MessageSquareHeart,
   Mic,
   MicOff,
+  Phone,
   Radio,
   Send,
   Shield,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   User,
@@ -193,8 +199,23 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
   const [profileToast, setProfileToast] = useState<string | null>(null);
   const [editName, setEditName] = useState(profile?.full_name || '');
   const [editPhone, setEditPhone] = useState(profile?.phone || '');
+  const [editUniversity, setEditUniversity] = useState(profile?.university || '');
   const [editDept, setEditDept] = useState(profile?.department || '');
   const [editYear, setEditYear] = useState(studentRecord?.year_of_study || 'Second Year');
+  const [editStudentCode, setEditStudentCode] = useState(studentRecord?.student_code || '');
+
+  useEffect(() => {
+    if (profile) {
+      setEditName((prev) => prev || profile.full_name || '');
+      setEditPhone((prev) => prev || profile.phone || '');
+      setEditUniversity((prev) => prev || profile.university || '');
+      setEditDept((prev) => prev || profile.department || '');
+    }
+    if (studentRecord) {
+      setEditYear((prev) => prev || studentRecord.year_of_study || 'Second Year');
+      setEditStudentCode((prev) => prev || studentRecord.student_code || '');
+    }
+  }, [profile, studentRecord]);
 
   const assignedMentorId = assignment?.mentor_id ?? null;
   const assignedMentorProfileId = assignment?.mentors?.profiles?.id ?? null;
@@ -444,12 +465,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
         .update({
           full_name: editName.trim(),
           phone: editPhone.trim() || null,
+          university: editUniversity.trim(),
           department: editDept.trim(),
         })
         .eq('id', profile.id);
       await supabase
         .from('students')
-        .update({ year_of_study: editYear, preferred_language: language })
+        .update({
+          year_of_study: editYear,
+          student_code: editStudentCode.trim() || null,
+          preferred_language: language,
+        })
         .eq('id', studentRecord.id);
       await refreshProfile();
       setProfileToast('Profile saved to database.');
@@ -498,6 +524,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
           { label: 'Department', value: profile?.department || '—' },
           { label: 'Year', value: studentRecord?.year_of_study || 'Second Year' },
           { label: 'Student ID', value: studentRecord?.student_code || 'STU2026-DEMO' },
+          { label: 'University', value: profile?.university || '—' },
+          { label: 'Phone', value: profile?.phone || 'Not added' },
+          { label: 'Language', value: language },
           { label: 'Mentor', value: assignedMentorName, accent: true },
         ]}
         editProfileLabel="Edit Full Profile"
@@ -1690,72 +1719,257 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
             {/* PROFILE */}
             {activeTab === 'profile' && (
-              <form
-                onSubmit={handleSaveProfile}
-                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl space-y-4"
-              >
-                <h2 className="font-heading text-xl font-bold text-[#204F78]">My Profile</h2>
-                <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid lg:grid-cols-12 gap-6">
+                {/* Left Student Profile Card */}
+                <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                    />
+                    <div className="bg-gradient-to-br from-[#204F78] via-[#225E8F] to-[#159A91] p-6 text-white">
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 rounded-2xl bg-white/20 border border-white/30 text-white font-heading font-bold text-xl flex items-center justify-center shrink-0 shadow-inner">
+                          {studentInitials || <User className="w-7 h-7" />}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold uppercase tracking-wider text-[#DFF4EA]">
+                            <ShieldCheck className="w-3 h-3" />
+                            Student Account
+                          </div>
+                          <h2 className="mt-1.5 font-heading text-xl font-bold truncate">
+                            {profile?.full_name || 'Student'}
+                          </h2>
+                          <p className="text-xs text-white/80 truncate">{profile?.email}</p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="px-2.5 py-1 rounded-lg bg-white/15 font-semibold">
+                          ID: {studentRecord?.student_code || 'STU2026-DEMO'}
+                        </span>
+                        <span className="px-2.5 py-1 rounded-lg bg-[#DFF4EA] text-[#117A72] font-bold">
+                          {consent?.share_checkins_with_mentor
+                            ? 'Mentor Sharing Active'
+                            : 'Private Mode'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-6 space-y-3 text-xs text-slate-600">
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Building2 className="w-3.5 h-3.5 text-[#2879B5]" />
+                          University
+                        </span>
+                        <strong className="text-[#204F78] text-right max-w-[180px] truncate">
+                          {profile?.university || '—'}
+                        </strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <GraduationCap className="w-3.5 h-3.5 text-[#2879B5]" />
+                          Department
+                        </span>
+                        <strong className="text-[#204F78]">{profile?.department || '—'}</strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Calendar className="w-3.5 h-3.5 text-[#159A91]" />
+                          Year of Study
+                        </span>
+                        <strong className="text-[#204F78]">
+                          {studentRecord?.year_of_study || 'Second Year'}
+                        </strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Phone className="w-3.5 h-3.5 text-[#159A91]" />
+                          Phone Number
+                        </span>
+                        <strong className="text-[#204F78]">{profile?.phone || 'Not added'}</strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Globe className="w-3.5 h-3.5 text-[#2879B5]" />
+                          Preferred Language
+                        </span>
+                        <strong className="text-[#204F78]">{language}</strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <HeartHandshake className="w-3.5 h-3.5 text-[#159A91]" />
+                          Assigned Mentor
+                        </span>
+                        <strong className="text-[#159A91]">{assignedMentorName}</strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2">
+                        <span className="inline-flex items-center gap-2 text-slate-500">
+                          <Mail className="w-3.5 h-3.5 text-[#204F78]" />
+                          Member Since
+                        </span>
+                        <strong className="text-[#204F78]">
+                          {profile?.created_at
+                            ? new Date(profile.created_at).toLocaleDateString()
+                            : '2026'}
+                        </strong>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Phone Number
-                    </label>
-                    <input
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Department
-                    </label>
-                    <input
-                      value={editDept}
-                      onChange={(e) => setEditDept(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Year of Study
-                    </label>
-                    <select
-                      value={editYear}
-                      onChange={(e) => setEditYear(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+
+                  <div className="px-6 pb-6 space-y-3">
+                    <div className="grid grid-cols-3 gap-2 text-center bg-[#F7F9FC] p-3 rounded-2xl border border-slate-200/80">
+                      <div>
+                        <div className="font-heading text-lg font-bold text-[#204F78]">
+                          {checkIns.length}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Check-ins</div>
+                      </div>
+                      <div className="border-x border-slate-200">
+                        <div className="font-heading text-lg font-bold text-[#159A91]">
+                          {requests.length}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Requests</div>
+                      </div>
+                      <div>
+                        <div className="font-heading text-lg font-bold text-[#2879B5]">
+                          {effectiveAppointments.length}
+                        </div>
+                        <div className="text-[11px] text-slate-500">Meetings</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('privacy')}
+                      className="w-full py-2.5 rounded-xl bg-[#E8F2FC] hover:bg-[#d7e8fa] text-[#204F78] text-xs font-semibold transition-colors"
                     >
-                      <option>First Year</option>
-                      <option>Second Year</option>
-                      <option>Third Year</option>
-                      <option>Fourth Year</option>
-                      <option>Postgraduate</option>
-                    </select>
+                      Manage Privacy & Consent Settings →
+                    </button>
                   </div>
                 </div>
-                {profileToast && (
-                  <div className="p-3 rounded-xl bg-[#DFF4EA] text-[#117A72] text-xs font-medium">
-                    {profileToast}
-                  </div>
-                )}
-                <button
-                  type="submit"
-                  disabled={savingProfile}
-                  className="px-5 py-2.5 rounded-xl bg-[#204F78] text-white text-sm font-semibold"
+
+                {/* Right Edit Student Details Form */}
+                <form
+                  onSubmit={handleSaveProfile}
+                  className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5"
                 >
-                  {savingProfile ? 'Saving...' : 'Save Profile'}
-                </button>
-              </form>
+                  <div>
+                    <h2 className="font-heading text-xl font-bold text-[#204F78]">
+                      Update Student Details
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Keep your academic context and check-in preferences up to date.
+                    </p>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Full Name
+                      </label>
+                      <input
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Registered Email (Verified)
+                      </label>
+                      <input
+                        value={profile?.email || ''}
+                        disabled
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm cursor-not-allowed"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Phone Number
+                      </label>
+                      <input
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        placeholder="+91..."
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Student ID
+                      </label>
+                      <input
+                        value={editStudentCode}
+                        onChange={(e) => setEditStudentCode(e.target.value)}
+                        placeholder="STU2026-001"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        University
+                      </label>
+                      <input
+                        value={editUniversity}
+                        onChange={(e) => setEditUniversity(e.target.value)}
+                        placeholder="University name"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Department
+                      </label>
+                      <input
+                        value={editDept}
+                        onChange={(e) => setEditDept(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Year of Study
+                      </label>
+                      <select
+                        value={editYear}
+                        onChange={(e) => setEditYear(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      >
+                        <option>First Year</option>
+                        <option>Second Year</option>
+                        <option>Third Year</option>
+                        <option>Fourth Year</option>
+                        <option>Postgraduate</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Preferred Check-in Language
+                      </label>
+                      <select
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2879B5]"
+                      >
+                        {Object.keys(LANGUAGE_PROMPTS).map((lang) => (
+                          <option key={lang}>{lang}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {profileToast && (
+                    <div className="p-3 rounded-xl bg-[#DFF4EA] border border-[#A5DEC4] text-[#117A72] text-xs font-medium flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      {profileToast}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={savingProfile}
+                    className="px-6 py-2.5 rounded-xl bg-[#204F78] hover:bg-[#193f60] disabled:opacity-60 text-white text-sm font-semibold transition-colors shadow-sm"
+                  >
+                    {savingProfile ? 'Saving...' : 'Save Student Profile'}
+                  </button>
+                </form>
+              </div>
             )}
             </motion.div>
           </AnimatePresence>
