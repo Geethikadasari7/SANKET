@@ -182,6 +182,13 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
       setLoading(false);
       return;
     }
+    if (mentorRecord.id.startsWith('demo-')) {
+      if (!selectedStudentId) {
+        setSelectedStudentId(DEMO_MENTOR_ASSIGNMENTS[0]?.student_id || '');
+      }
+      setLoading(false);
+      return;
+    }
     try {
       const bundle = await fetchMentorBundle(mentorRecord.id, profile.id);
       setAssignments(bundle.assignments);
@@ -210,7 +217,12 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
 
   // Real-time subscriptions for Mentor
   useEffect(() => {
-    if (!supabase || !mentorRecord || !profile || !isApproved) return;
+    if (!mentorRecord || !profile || !isApproved) return;
+    if (mentorRecord.id.startsWith('demo-')) {
+      setRealtimeReady(true);
+      return;
+    }
+    if (!supabase) return;
     const sb = supabase;
     const channel = sb
       .channel(`mentor-live-${mentorRecord.id}`)
@@ -619,7 +631,13 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
   };
 
   const handleSeedJudgeDemo = async () => {
-    if (!supabase || !mentorRecord || !profile) return;
+    if (!mentorRecord || !profile) return;
+    if (mentorRecord.id.startsWith('demo-') || !supabase) {
+      setActionToast(
+        'Diverse 8-student Judge Showcase Cohort (Rahul Sharma, Aisha Khan, Dev Patel, Meera Nair, Arjun Reddy, Kavya Joshi, Karthik Rao, Nisha Verma) is active across all tabs!'
+      );
+      return;
+    }
     setSeedingDemo(true);
     setActionToast(null);
     try {
@@ -644,7 +662,11 @@ export const MentorDashboard: React.FC<MentorDashboardProps> = ({ onGoHome }) =>
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase || !profile || !mentorRecord) return;
+    if (!profile || !mentorRecord) return;
+    if (mentorRecord.id.startsWith('demo-') || !supabase) {
+      setActionToast('Mentor showcase details updated for this preview session.');
+      return;
+    }
     await supabase
       .from('profiles')
       .update({

@@ -46,6 +46,12 @@ import { useAuth } from '../../context/AuthContext';
 import { analyzePersonalBaseline } from '../../engine/baselineEngine';
 import { supabase } from '../../lib/supabase';
 import {
+  DEMO_MENTOR_BASELINES,
+  DEMO_MENTOR_CHECKINS,
+  DEMO_MENTOR_ENGAGEMENT,
+  DEMO_MENTOR_FOLLOWUPS,
+  DEMO_MENTOR_REFERRALS,
+  DEMO_MENTOR_REQUESTS,
   DEMO_STUDENT_APPOINTMENTS,
   DEMO_STUDENT_NOTIFICATIONS,
 } from '../../data/judgeShowcaseFallback';
@@ -240,6 +246,44 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
   const loadData = useCallback(async () => {
     if (!studentRecord || !profile) return;
+    if (studentRecord.id.startsWith('demo-')) {
+      setCheckIns((prev) =>
+        prev.length > 0 ? prev : DEMO_MENTOR_CHECKINS.filter((c) => c.student_id === 'demo-stu-rahul')
+      );
+      setRequests((prev) =>
+        prev.length > 0 ? prev : DEMO_MENTOR_REQUESTS.filter((r) => r.student_id === 'demo-stu-rahul')
+      );
+      setReferrals((prev) =>
+        prev.length > 0 ? prev : DEMO_MENTOR_REFERRALS.filter((r) => r.student_id === 'demo-stu-rahul')
+      );
+      setFollowUps((prev) =>
+        prev.length > 0 ? prev : DEMO_MENTOR_FOLLOWUPS.filter((f) => f.student_id === 'demo-stu-rahul')
+      );
+      setAppointments((prev) => (prev.length > 0 ? prev : DEMO_STUDENT_APPOINTMENTS));
+      setNotifications((prev) => (prev.length > 0 ? prev : DEMO_STUDENT_NOTIFICATIONS));
+      setEngagement((prev) =>
+        prev.length > 0 ? prev : DEMO_MENTOR_ENGAGEMENT.filter((e) => e.student_id === 'demo-stu-rahul')
+      );
+      setBaseline((prev) => prev || DEMO_MENTOR_BASELINES[0] || null);
+      setConsent((prev) =>
+        prev || {
+          id: 'demo-consent-rahul',
+          student_id: studentRecord.id,
+          participate_checkins: true,
+          share_checkins_with_mentor: true,
+          share_private_notes: false,
+          enable_attendance_indicator: true,
+          enable_academic_indicator: true,
+          enable_checkin_pattern: true,
+          enable_digital_indicator: false,
+          preferred_contact_method: 'Campus Email',
+          safeguarding_acknowledged: true,
+          updated_at: new Date().toISOString(),
+        }
+      );
+      setLoading(false);
+      return;
+    }
     try {
       const bundle = await fetchStudentBundle(studentRecord.id, profile.id);
       setCheckIns(bundle.checkIns);
@@ -266,7 +310,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
   // Real-time Postgres subscriptions
   useEffect(() => {
-    if (!supabase || !studentRecord || !profile) return;
+    if (!studentRecord || !profile) return;
+    if (studentRecord.id.startsWith('demo-')) {
+      setRealtimeReady(true);
+      return;
+    }
+    if (!supabase) return;
     const sb = supabase;
     const channel = sb
       .channel(`student-live-${studentRecord.id}`)
@@ -371,6 +420,33 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
     setSubmittingCheckIn(true);
     setCheckInToast(null);
     try {
+      if (studentRecord.id.startsWith('demo-')) {
+        const localEntry: CheckInRow = {
+          id: `demo-ci-${Date.now()}`,
+          student_id: studentRecord.id,
+          mood,
+          day_summary: daySummary,
+          challenges,
+          public_summary: publicSummary.trim() || null,
+          private_journal_note: privateJournal.trim() || null,
+          language,
+          contact_preference: contactPreference,
+          request_support: requestSupportFlag,
+          shared_with_mentor: shareCheckIn && (consent?.share_checkins_with_mentor ?? true),
+          is_demo: true,
+          created_at: new Date().toISOString(),
+        };
+        setCheckIns((prev) => [localEntry, ...prev]);
+        setPublicSummary('');
+        setPrivateJournal('');
+        setChallenges([]);
+        setCheckInToast(
+          requestSupportFlag || contactPreference === 'Yes, please.'
+            ? 'Check-in saved. Your assigned mentor has been notified in real time.'
+            : 'Check-in saved to your personal well-being record.'
+        );
+        return;
+      }
       await createStudentCheckIn({
         studentId: studentRecord.id,
         studentProfileId: profile.id,
@@ -409,6 +485,26 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
     setSubmittingReq(true);
     setReqToast(null);
     try {
+      if (studentRecord.id.startsWith('demo-')) {
+        const code = `SNK-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+        const localReq: SupportRequestRow = {
+          id: `demo-req-${Date.now()}`,
+          student_id: studentRecord.id,
+          mentor_id: assignedMentorId,
+          category: reqOffice,
+          description: reqDesc.trim() || null,
+          preferred_method: reqMethod,
+          preferred_time: reqTime,
+          share_with_mentor: reqShare,
+          confirmation_code: code,
+          status: 'New',
+          created_at: new Date().toISOString(),
+        };
+        setRequests((prev) => [localReq, ...prev]);
+        setReqDesc('');
+        setReqToast(`Support request submitted (${code}).`);
+        return;
+      }
       const created = await createDirectSupportRequest({
         studentId: studentRecord.id,
         studentProfileId: profile.id,
@@ -433,6 +529,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
   const handleToggleConsent = async (key: keyof ConsentRow, value: boolean | string) => {
     if (!studentRecord) return;
+    if (studentRecord.id.startsWith('demo-')) {
+      setConsent((prev) => (prev ? { ...prev, [key]: value } : prev));
+      return;
+    }
     try {
       const updated = await updateConsentRecord(studentRecord.id, { [key]: value });
       setConsent(updated);
@@ -442,7 +542,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
   };
 
   const handleSeedSyntheticDemo = async () => {
-    if (!supabase || !studentRecord) return;
+    if (!studentRecord) return;
+    if (studentRecord.id.startsWith('demo-') || !supabase) {
+      await loadData();
+      return;
+    }
     setSeedingDemo(true);
     try {
       const { error } = await supabase.rpc('seed_student_judge_demo', {
@@ -473,10 +577,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase || !profile || !studentRecord) return;
+    if (!profile || !studentRecord) return;
     setSavingProfile(true);
     setProfileToast(null);
     try {
+      if (studentRecord.id.startsWith('demo-') || !supabase) {
+        setProfileToast('Demo student preferences updated for this session.');
+        return;
+      }
       await supabase
         .from('profiles')
         .update({

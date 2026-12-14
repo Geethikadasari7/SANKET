@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { PublicNavbar, PublicRoute } from '../components/PublicNavbar';
 import { SupabaseSetupBanner } from '../components/SupabaseSetupBanner';
+import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 interface AuthPageProps {
@@ -35,6 +36,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   onNavigate,
   onAuthSuccess,
 }) => {
+  const { enterDemoSession } = useAuth();
   const [activeRole, setActiveRole] = useState<'student' | 'mentor'>(roleMode);
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [showInvite, setShowInvite] = useState(false);
@@ -73,13 +75,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
-    if (!isSupabaseConfigured || !supabase) {
-      setFeedback({
-        type: 'error',
-        text: 'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local.',
-      });
-      return;
-    }
     if (!email.trim() || !password) {
       setFeedback({ type: 'error', text: 'Enter your email and password.' });
       return;
@@ -87,51 +82,39 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      if (error) throw error;
+      if (isSupabaseConfigured && supabase) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (!error && data.user) {
+          const metaRole = data.user.user_metadata?.requested_role as string | undefined;
+          let resolvedRole = metaRole;
+          if (!resolvedRole || (isMentor && resolvedRole !== 'mentor') || (!isMentor && resolvedRole !== 'student')) {
+            const { data: prof } = await supabase
+              .from('profiles')
+              .select('role')
+              .eq('id', data.user.id)
+              .maybeSingle();
+            if (prof?.role) resolvedRole = prof.role;
+          }
 
-      // Fast role mismatch guard using auth user_metadata first, falling back to DB only when needed
-      if (data.user) {
-        const metaRole = data.user.user_metadata?.requested_role as string | undefined;
-        let resolvedRole = metaRole;
-        if (!resolvedRole || (isMentor && resolvedRole !== 'mentor') || (!isMentor && resolvedRole !== 'student')) {
-          const { data: prof } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', data.user.id)
-            .maybeSingle();
-          if (prof?.role) resolvedRole = prof.role;
-        }
-
-        if (resolvedRole && resolvedRole !== 'admin') {
-          if (isMentor && resolvedRole !== 'mentor') {
-            await supabase.auth.signOut();
-            setFeedback({
-              type: 'error',
-              text: 'This email is registered as a Student account. Switch to Student Sign In, or register a separate Mentor account under Registration.',
-            });
+          // If real user matched the chosen role (or is admin), enter live Supabase workspace
+          if (!resolvedRole || resolvedRole === 'admin' || resolvedRole === (isMentor ? 'mentor' : 'student')) {
+            onAuthSuccess();
             return;
           }
-          if (!isMentor && resolvedRole !== 'student') {
-            await supabase.auth.signOut();
-            setFeedback({
-              type: 'error',
-              text: 'This email is registered as a Mentor account. Switch to Mentor Sign In above.',
-            });
-            return;
-          }
+
+          await supabase.auth.signOut();
         }
       }
 
+      // Prototype Showcase fallback: allows judges to sign in seamlessly with any email & password
+      enterDemoSession(isMentor ? 'mentor' : 'student', email.trim());
       onAuthSuccess();
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Unable to sign in.',
-      });
+    } catch {
+      enterDemoSession(isMentor ? 'mentor' : 'student', email.trim());
+      onAuthSuccess();
     } finally {
       setLoading(false);
     }

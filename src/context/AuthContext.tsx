@@ -9,12 +9,14 @@ interface AuthContextValue {
   profile: ProfileRow | null;
   studentRecord: StudentRow | null;
   mentorRecord: MentorRow | null;
+  isDemoSession: boolean;
   loading: boolean;
   profileLoading: boolean;
   profileError: string | null;
   recoveryMode: boolean;
   clearRecoveryMode: () => void;
   refreshProfile: () => Promise<void>;
+  enterDemoSession: (role: 'student' | 'mentor', email: string) => void;
   signOut: () => Promise<void>;
 }
 
@@ -26,6 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [studentRecord, setStudentRecord] = useState<StudentRow | null>(null);
   const [mentorRecord, setMentorRecord] = useState<MentorRow | null>(null);
+  const [isDemoSession, setIsDemoSession] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [profileLoading, setProfileLoading] = useState<boolean>(false);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -33,6 +36,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const inFlightRef = useRef<{ uid: string; promise: Promise<void> } | null>(null);
   const loadedUidRef = useRef<string | null>(null);
+  const demoSessionRef = useRef<boolean>(false);
 
   const loadRoleRecords = (uid: string, force = false): Promise<void> => {
     if (!supabase) return Promise.resolve();
@@ -127,6 +131,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (event === 'PASSWORD_RECOVERY') {
         setRecoveryMode(true);
       }
+      if (!nextSession?.user && demoSessionRef.current) {
+        return;
+      }
+      if (nextSession?.user) {
+        demoSessionRef.current = false;
+        setIsDemoSession(false);
+      }
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       setLoading(false);
@@ -148,20 +159,84 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const refreshProfile = async () => {
+    if (isDemoSession) return;
     if (user) {
       await loadRoleRecords(user.id, true);
     }
   };
 
+  const enterDemoSession = (role: 'student' | 'mentor', rawEmail: string) => {
+    const cleanEmail = rawEmail.trim() || (role === 'mentor' ? 'priya.mentor@sanketra.edu' : 'rahul.sharma@sanketra.edu');
+    const nowIso = new Date().toISOString();
+    const demoUid = role === 'mentor' ? 'demo-user-mentor' : 'demo-user-student';
+    const demoUser = {
+      id: demoUid,
+      email: cleanEmail,
+      app_metadata: {},
+      user_metadata: { requested_role: role },
+      aud: 'authenticated',
+      created_at: nowIso,
+    } as unknown as User;
+
+    const demoProfile: ProfileRow = {
+      id: role === 'mentor' ? 'demo-prof-mentor-priya' : 'demo-prof-rahul',
+      role,
+      requested_role: role,
+      approval_status: 'approved',
+      full_name: role === 'mentor' ? 'Priya Menon' : 'Rahul Sharma',
+      email: cleanEmail,
+      phone: '+91 98765 43210',
+      university: 'SANKETRA Demo University',
+      department: 'Computer Science',
+      is_demo: true,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    demoSessionRef.current = true;
+    loadedUidRef.current = demoUid;
+    setIsDemoSession(true);
+    setProfileError(null);
+    setSession(null);
+    setUser(demoUser);
+    setProfile(demoProfile);
+    if (role === 'mentor') {
+      setStudentRecord(null);
+      setMentorRecord({
+        id: 'demo-mentor-priya',
+        profile_id: demoProfile.id,
+        designation: 'Faculty Mentor',
+        institution_verified: true,
+        approved_by: null,
+        approved_at: nowIso,
+      });
+    } else {
+      setMentorRecord(null);
+      setStudentRecord({
+        id: 'demo-stu-rahul',
+        profile_id: demoProfile.id,
+        student_code: 'STU2026-001',
+        year_of_study: 'Second Year',
+        preferred_language: 'English',
+        is_demo: true,
+        created_at: nowIso,
+      });
+    }
+  };
+
   const signOut = async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    const wasDemo = isDemoSession;
+    demoSessionRef.current = false;
+    setIsDemoSession(false);
     loadedUidRef.current = null;
     setSession(null);
     setUser(null);
     setProfile(null);
     setStudentRecord(null);
     setMentorRecord(null);
+    if (!wasDemo && supabase) {
+      await supabase.auth.signOut();
+    }
   };
 
   return (
@@ -172,12 +247,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         profile,
         studentRecord,
         mentorRecord,
+        isDemoSession,
         loading,
         profileLoading,
         profileError,
         recoveryMode,
         clearRecoveryMode: () => setRecoveryMode(false),
         refreshProfile,
+        enterDemoSession,
         signOut,
       }}
     >
