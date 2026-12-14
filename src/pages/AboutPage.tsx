@@ -7,6 +7,7 @@ import {
   MapPin,
   ShieldCheck,
   Sparkles,
+  User,
   Users,
 } from 'lucide-react';
 import { PublicNavbar, PublicRoute } from '../components/PublicNavbar';
@@ -14,42 +15,42 @@ import { ServiceNowWordmark } from '../components/ServiceNowMark';
 import { SiteFooter } from '../components/SiteFooter';
 import { SupabaseSetupBanner } from '../components/SupabaseSetupBanner';
 
-const TEAM_91_MEMBERS = [
+const TEAM_91_MEMBERS: {
+  name: string;
+  role?: string;
+  university: string;
+  photo: string | null;
+}[] = [
   {
     name: 'Geethika Dasari',
+    role: 'Team Lead',
     university: 'Pragati University, Andhra Pradesh',
-    customPhoto: '/images/team/geethika.jpg',
-    samplePhoto: '/images/sample-student-4.jpg',
+    photo: '/images/team/geethika.jpg',
+  },
+  {
+    name: 'Krithika',
+    university: 'Sreenidhi University, Hyderabad',
+    photo: '/images/team/krithika.jpg',
   },
   {
     name: 'Ananya',
     university: 'Maharishi Markandeshwar University, Haryana',
-    customPhoto: '/images/team/ananya.jpg',
-    samplePhoto: '/images/sample-student-1.jpg',
-  },
-  {
-    name: 'Likith',
-    university: 'Dayananda Sagar University, Karnataka',
-    customPhoto: '/images/team/likith.jpg',
-    samplePhoto: '/images/sample-student-2.jpg',
-  },
-  {
-    name: 'Kruthika',
-    university: 'Sreenidhi University, Hyderabad',
-    customPhoto: '/images/team/kruthika.jpg',
-    samplePhoto: '/images/india-student-study.jpg',
+    photo: '/images/team/ananya.jpg',
   },
   {
     name: 'Vaibhav',
     university: 'Bennett University, Uttar Pradesh',
-    customPhoto: '/images/team/vaibhav.jpg',
-    samplePhoto: '/images/sample-student-5.jpg',
+    photo: '/images/team/vaibhav.jpg',
+  },
+  {
+    name: 'Likith',
+    university: 'Dayananda Sagar University, Karnataka',
+    photo: '/images/team/likith.jpg',
   },
   {
     name: 'Sankaran',
     university: 'Karpagam University, Tamil Nadu',
-    customPhoto: '/images/team/sankaran.jpg',
-    samplePhoto: '/images/sample-student-6.jpg',
+    photo: null,
   },
 ];
 
@@ -259,24 +260,28 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenLegal })
                 key={member.name}
                 className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all flex items-center gap-4"
               >
-                <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-[#DFF4EA] shadow-sm bg-[#E8F2FC]">
-                  <img
-                    src={member.customPhoto}
-                    alt={member.name}
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (img.dataset.fallbackDone !== '1') {
-                        img.dataset.fallbackDone = '1';
-                        img.src = member.samplePhoto;
-                      }
-                    }}
-                    className="w-full h-full object-cover object-[50%_20%]"
-                  />
+                <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-[#DFF4EA] shadow-sm bg-[#E8F2FC] flex items-center justify-center">
+                  {member.photo ? (
+                    <img
+                      src={member.photo}
+                      alt={member.name}
+                      className="w-full h-full object-cover object-[50%_20%]"
+                    />
+                  ) : (
+                    <User className="w-8 h-8 text-[#204F78]/45" />
+                  )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-heading font-bold text-base text-[#204F78] truncate">
-                    {member.name}
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-heading font-bold text-base text-[#204F78] truncate">
+                      {member.name}
+                    </h3>
+                    {member.role && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#DFF4EA] text-[#117A72] text-[10px] font-bold uppercase tracking-wider border border-[#A5DEC4]">
+                        {member.role}
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-1 flex items-start gap-1.5 text-xs text-slate-600">
                     <GraduationCap className="w-4 h-4 text-[#159A91] shrink-0 mt-0.5" />
                     <span>{member.university}</span>

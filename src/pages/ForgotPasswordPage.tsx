@@ -57,7 +57,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0F2A44] text-slate-800">
+    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-slate-800">
       <SupabaseSetupBanner />
       <PublicNavbar currentRoute="forgot-password" onNavigate={onNavigate} />
 
@@ -67,9 +67,9 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           alt="University campus courtyard"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0F2A44]/85 via-[#183E63]/75 to-[#115E59]/75 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#F7F9FC]/75 via-[#E8F2FC]/68 to-[#DFF4EA]/72 backdrop-blur-[1px]" />
 
-        <div className="relative z-10 bg-white/95 backdrop-blur-xl rounded-3xl border border-white/40 shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5">
+        <div className="relative z-10 bg-white/95 backdrop-blur-xl rounded-3xl border border-[#204F78]/15 shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5">
           <div>
             <div className="w-11 h-11 rounded-xl bg-[#E8F2FC] text-[#2879B5] flex items-center justify-center mb-4">
               <KeyRound className="w-5 h-5" />

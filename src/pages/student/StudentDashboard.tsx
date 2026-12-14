@@ -1651,14 +1651,30 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ onGoHome }) 
                           </div>
                           <button
                             type="button"
+                            role="switch"
+                            aria-checked={val}
+                            aria-label={`${item.label} toggle`}
                             onClick={() => void handleToggleConsent(item.key, !val)}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                              val
-                                ? 'bg-[#159A91] text-white'
-                                : 'bg-slate-200 text-slate-700'
-                            }`}
+                            className="inline-flex items-center gap-2.5 shrink-0 focus:outline-none group"
                           >
-                            {val ? 'Enabled' : 'Disabled'}
+                            <span
+                              className={`text-xs font-semibold ${
+                                val ? 'text-[#117A72]' : 'text-slate-500'
+                              }`}
+                            >
+                              {val ? 'On' : 'Off'}
+                            </span>
+                            <span
+                              className={`relative inline-flex h-7 w-12 items-center rounded-full p-0.5 transition-colors duration-200 ${
+                                val ? 'bg-[#159A91]' : 'bg-slate-300'
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                                  val ? 'translate-x-5' : 'translate-x-0'
+                                }`}
+                              />
+                            </span>
                           </button>
                         </div>
                       );
